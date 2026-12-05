@@ -97,8 +97,8 @@
     "beam": {
       "channels": 1,
       "file": "beam.wav",
-      "rms_dbfs": -19.28,
-      "sample_peak_dbfs": -5,
+      "rms_dbfs": -22.49,
+      "sample_peak_dbfs": -4,
       "seconds": 1.416667,
       "sr": 44100
     },
@@ -140,8 +140,8 @@
     "boss_hurt": {
       "channels": 1,
       "file": "boss_hurt.wav",
-      "rms_dbfs": -23.17,
-      "sample_peak_dbfs": -7,
+      "rms_dbfs": -22.98,
+      "sample_peak_dbfs": -5,
       "seconds": 0.78,
       "sr": 44100
     },
@@ -153,7 +153,7 @@
     "boss_roar": {
       "channels": 1,
       "file": "boss_roar.wav",
-      "rms_dbfs": -18.23,
+      "rms_dbfs": -17.05,
       "sample_peak_dbfs": -4,
       "seconds": 2.18,
       "sr": 44100

@@ -165,7 +165,10 @@ int main(int argc, char **argv)
     ItemsSetSeed(77); GameSetQuizSeed(2026);
     GameModules modules = MorphCreateModules();
     MORPH_CHECK(GameInitMode(&game, &modules, true) && game.ready);
-    Wait(0.6); Capture("edu-00-inicio");
+    Wait(0.6); Capture("edu-00-abertura");
+    UiQueueNavigation(0,true);
+    Wait(0.6); MORPH_CHECK(game.state.mode == GAME_INTRO);
+    Capture("edu-00-menu");
     Campaign();
     Boss();
     GameShutdown(&game);

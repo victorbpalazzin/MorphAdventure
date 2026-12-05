@@ -1,8 +1,12 @@
 #ifndef MORPH_UI_INTERNAL_H
 #define MORPH_UI_INTERNAL_H
 #include "ui.h"
+typedef enum UiOpeningPhase { UI_SPLASH, UI_REVEAL, UI_MENU } UiOpeningPhase;
+#define UI_REVEAL_SECONDS .36f
 typedef struct UiState {
     float narrative_seconds;
+    UiOpeningPhase opening;
+    float opening_seconds;
     float button_highlight[2];
     int hover;
     GameMode narrative_mode;

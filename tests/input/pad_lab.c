@@ -105,7 +105,11 @@ static void Screens(void)
     Init(true);
     MORPH_CHECK(game.state.mode == GAME_INTRO);
     Capture("pad-01-inicio");
-    Tap(PAD_CROSS);                                                     /* menu inicial */
+    PadSnapshot opening = Pad(); opening.down[PAD_CROSS] = true;
+    for (int i = 0; i < 32; i++) Frame(opening);
+    MORPH_CHECK(game.state.mode == GAME_INTRO);
+    Frame(Pad());
+    Tap(PAD_CROSS);                                                     /* novo toque inicia */
     MORPH_CHECK(game.state.mode == GAME_PLAY);
     Idle(20);
     PadSnapshot x = Pad(); x.down[PAD_CROSS] = true; Frame(x);          /* voo */
@@ -172,6 +176,8 @@ static void Screens(void)
 static void Educational(void)
 {
     Init(true);
+    Tap(PAD_CROSS); MORPH_CHECK(game.state.mode == GAME_INTRO);
+    Idle(25);
     Tap(PAD_CROSS); MORPH_CHECK(game.state.mode == GAME_PLAY);
     SetEnergy(GameEnergyRequired(0));
     for (int i = 0; i < 900 && game.state.mode == GAME_PLAY; i++) Pilot(1);

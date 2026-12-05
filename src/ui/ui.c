@@ -15,14 +15,18 @@ bool UiTakeFullscreenRequest(void)
 static bool Init(void *p){memset(p,0,sizeof(UiState));return true;}
 static void Shutdown(void *p){memset(p,0,sizeof(UiState));}
 static void Reset(void *p,const GameState *g,const WorldConfig *c)
-{(void)c;UiState *s=p;memset(s,0,sizeof(*s));s->score=g->score;s->title_steps=185;s->input_mode=g->mode;s->hover=-1;s->quiz_focus=-1;s->quiz_serial=g->edu.quiz.serial;}
+{(void)c;UiState *s=p;memset(s,0,sizeof(*s));s->score=g->score;s->title_steps=185;s->input_mode=g->mode;s->hover=-1;s->opening=g->run_id>1?UI_MENU:UI_SPLASH;s->quiz_focus=-1;s->quiz_serial=g->edu.quiz.serial;}
 unsigned UiButtons(GameMode mode,UiButton b[2])
 {
-    if(mode==GAME_INTRO || mode==GAME_WON){
-        b[0]=(UiButton){{605,mode==GAME_INTRO?438:430,320,46},mode==GAME_INTRO?COMMAND_START:COMMAND_RETRY,mode==GAME_INTRO?"Iniciar Aventura":"Jogar Novamente"};
-        b[1]=(UiButton){{605,485,320,36},COMMAND_RESTART,"Menu Principal"};
-        if(mode==GAME_INTRO)b[1]=(UiButton){{605,488,320,36},COMMAND_NONE,
+    if(mode==GAME_INTRO){
+        b[0]=(UiButton){{236,496,236,32},COMMAND_START,"Iniciar Jogo"};
+        b[1]=(UiButton){{488,496,236,32},COMMAND_NONE,
             fullscreen?"Tela cheia: ligada":"Tela cheia: desligada"};
+        return 2;
+    }
+    if(mode==GAME_WON){
+        b[0]=(UiButton){{605,430,320,46},COMMAND_RETRY,"Jogar Novamente"};
+        b[1]=(UiButton){{605,485,320,36},COMMAND_RESTART,"Menu Principal"};
         return 2;
     }
     if(mode==GAME_PLAY || mode==GAME_PORTAL || mode==GAME_TRANSITION || mode==GAME_BOSS){b[0]=(UiButton){{888,18,54,52},COMMAND_TOGGLE_PAUSE,"II"};return 1;}
@@ -100,6 +104,15 @@ static UiDecision Input(void *p,const GameState *g,const GameInput *in)
     if(g->mode==GAME_QUIZ)return QuizInput(s,g,in,nav,activate);
     s->hover=-1;
     if(!in->focused || !n)return result;
+    if(g->mode==GAME_INTRO && s->opening!=UI_MENU){
+        if(s->opening==UI_SPLASH && activate){
+            s->opening=UI_REVEAL;
+            s->opening_seconds=0;
+            s->focus=0;
+        }
+        result.consumes_pointer=true;
+        return result;
+    }
     if(in->pointer_inside)for(unsigned i=0;i<n;i++)
         if(Inside(in->pointer,buttons[i].rect))s->hover=(int)i;
     if(nav)s->focus=(s->focus+(nav>0?1:(int)n-1))%(int)n;
@@ -128,6 +141,10 @@ static void Step(void *p,const GameState *g,const FrameContext *f,const ItemsVie
         if(isfinite(f->ui_seconds) && f->ui_seconds>0){
             float dt=fminf(f->ui_seconds,.1f);
             s->narrative_seconds+=dt;
+            if(g->mode==GAME_INTRO && s->opening==UI_REVEAL){
+                s->opening_seconds+=dt;
+                if(s->opening_seconds>=UI_REVEAL_SECONDS)s->opening=UI_MENU;
+            }
             for(int i=0;i<2;i++){
                 float target=s->focus==i || s->hover==i ? 1 : 0;
                 s->button_highlight[i]+=(target-s->button_highlight[i])*(1-expf(-dt*14));

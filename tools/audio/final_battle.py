@@ -37,54 +37,90 @@ def chime(t, start, hz, duration):
 
 def beam():
     t = timeline(BEAM_DURATION)
-    scoop = ramp(t, 0, RELEASE)
-    travel = ramp(t, RELEASE - .05, RELEASE + .16)
-    body = .11 * breeze(t, 11, 260, 6900) * (.18 + .36 * scoop + .46 * travel)
-    chord = (196, 293.66, 392, 493.88, 587.33, 783.99)
-    for i, hz in enumerate(chord):
-        body += .055 * np.sin(TAU * hz * t + .3 * np.sin(TAU * (1.9 + .2 * i) * t)) * (
-            .4 * scoop + .6 * travel)
-        body += .08 * chime(t, .08 + .077 * i, hz * 2, .16)
-        body += .07 * chime(t, .87 + .055 * i, hz * 4, .10)
-    return body * ramp(t, 0, .035) * (1 - ramp(t, 1.06, BEAM_DURATION - .002)), -5
+    charge = ramp(t, .03, RELEASE)
+    flight = t - RELEASE
+    release = ramp(flight, 0, .021)
+    fade = 1 - ramp(flight, .45, BEAM_DURATION - RELEASE - .002)
+    notes = (659.25, 739.99, 830.61, 987.77, 1108.73, 1318.51)
+    # The charging notes feed a denser, continuously voiced chord at release.
+    swell = np.zeros(t.size)
+    stream = np.zeros(t.size)
+    for i, hz in enumerate(notes):
+        swell += .068 * chime(t, .044 + i * .077, hz, .13)
+        bend = .83 + .17 * ramp(flight, 0, .145)
+        drift = 1 + .0035 * np.sin(TAU * (5.4 + i * .94) * flight + i)
+        phase = TAU * np.cumsum(hz * bend * drift) / SR + 1.82 * i
+        wave = np.sin(phase) + .28 * np.sin(phase * 2.002) + .10 * np.sin(phase * 2.997)
+        pulse = .70 + .20 * np.sin(TAU * (7.6 + i * .44) * flight + i * 1.1)
+        stream += wave * pulse * (.11 if i < 3 else .08)
+        stream += .076 * chime(flight, .012 + i * .014, hz * 1.997, .089)
+        swell += .036 * chime(flight, .43 + i * .042, notes[-1-i] * 2, .115)
+    wind = breeze(t, 11, 1270, 4200)
+    swell += charge * .031 * wind
+    attack = .11 * wind * np.exp(-np.maximum(flight, 0)/.085)
+    body = swell * (.35 + .65 * charge) + release * (stream + attack)
+    return body * fade * ramp(t, 0, .025), -4
 
 
 def boss_hurt():
     t = timeline(.78)
-    water = breeze(t, 55, 420, 7600)
-    pulse = ramp(t, 0, .018) * np.exp(-t / .17)
-    body = (.30 * np.sin(TAU * 98 * t) + .23 * water) * pulse
-    for i, hz in enumerate((392, 587.33, 783.99, 987.77, 1174.66, 1567.98)):
-        body += .125 * chime(t, i * .018, hz, .19)
-        body += .038 * chime(t, .27 + i * .027, hz * 2, .114)
-    return body * (1 - ramp(t, .55, .777)), -7
+    air = breeze(t, 55, 1490, 4600)
+    impulse = ramp(t, 0, .009) * np.exp(-t / .081)
+    body = .18 * air * impulse
+    # The first three tuned resonances strike together, then branch into echoes.
+    for i, hz in enumerate((523.25, 783.99, 1046.50, 1318.51, 1567.98, 2093)):
+        body += (.23 if i < 3 else .14) * chime(t, max(0, i-2)*.011, hz, .16)
+        body += .056 * chime(t, .165 + i*.037, hz*1.5, .092)
+    return body * (1 - ramp(t, .50, .777)), -5
+
+
+def vocal_tract(phase, pitch, vowels, width, brightness):
+    signal = np.zeros(phase.size)
+    for partial in range(1, 41):
+        hz = pitch * partial
+        # A voiced source drives resonances as the mouth opens and closes.
+        formants = sum(strength * np.exp(-.5 * ((hz-center)/band)**2)
+                       for center, band, strength in vowels)
+        source = (np.sin(np.pi * partial * width) / (np.pi * partial * width)) ** 2
+        source = np.sqrt(source + .045)
+        signal += (formants + .23 * np.exp(-hz/220)) * source * np.sin(
+            partial * (phase - .82) + .11 * partial**.77) / partial**brightness
+    return signal
 
 
 def boss_roar():
     t = timeline(2.18)
-    rng = np.random.default_rng(206)
-    contour = ramp(t, 0, .38) * (1 - ramp(t, .67, 1.40))
-    rough = rng.uniform(-1, 1, t.size)
-    rate = 45 + 25 * ramp(t, .1, .37) - 32 * ramp(t, .51, 1.38)
-    rate += 5 * np.sin(TAU * 6.3 * t) + 2.5 * rough
-    phase = TAU * np.cumsum(rate) / SR
-    throat = np.zeros(t.size)
-    for partial in range(1, 26):
-        hz = rate * partial
-        resonance = (.45 * np.exp(-((hz - 180) / 145) ** 2)
-                     + .62 * np.exp(-((hz - 660) / 200) ** 2)
-                     + .32 * np.exp(-((hz - 1310) / 400) ** 2))
-        throat += resonance * np.sin(phase * partial + rng.uniform(-np.pi, np.pi)) / partial ** .65
-    gravel = breeze(t, 193, 420, 2700)
-    whisper = breeze(t, 36, 2600, 7100)
-    wail_phase = TAU * np.cumsum(440 + 165 * contour + 17 * np.sin(TAU * 4.7 * t)) / SR
-    voice = np.tanh((2.3 * throat + .47 * gravel) * (1 + .2 * np.sin(TAU * 23 * t)))
-    dry = (voice + .13 * np.sin(wail_phase) + .14 * whisper + .29 * np.sin(phase * .5)) * contour
-    echo = dry.copy()
-    for delay, gain in ((.091, .25), (.162, .18), (.26, .12), (.397, .086), (.549, .056), (.71, .03)):
+    jaw = ramp(t, .09, .40) * (1 - ramp(t, .78, 1.23))
+    pitch = 63 + 35*ramp(t, .018, .15) - 32*ramp(t, .33, .93) - 16*ramp(t, 1.03, 1.50)
+    pitch += 2.8*np.sin(TAU*6.4*t) + 1.18*np.sin(TAU*29.3*t + .7*np.sin(TAU*3.7*t))
+    phase = TAU * np.cumsum(pitch) / SR
+    f1 = 305 + 430 * jaw
+    f2 = 820 + 391 * jaw
+    mouth = ((f1, 118, 1.24), (f2, 174, .75), (2070 + 180*jaw, 295, .23))
+    voiced = vocal_tract(phase, pitch, mouth, .27-.065*jaw, .37)
+    # Alternating vocal pulses and a low, detuned throat resonance make the growl.
+    lower_pitch = pitch * .498 + 1.8*np.sin(TAU*4.4*t+.34)
+    lower_phase = TAU * np.cumsum(lower_pitch) / SR
+    throat = vocal_tract(lower_phase, lower_pitch,
+                         ((155+83*jaw, 92, .68), (f1*.86, 144, .48)), .36, .45)
+    attack = ramp(t, .003, .061)
+    sustain = 1 + .075*np.sin(TAU*11.8*t) + .05*np.sin(TAU*17.7*t+.6)
+    open_voice = attack * (1 - ramp(t, .75, 1.23))
+    closing = attack * (1 - ramp(t, .97, 1.52))
+    voice = np.tanh((.92*voiced*open_voice*sustain + .49*throat*closing) * 1.26)
+    # A quiet voiced overtone follows the creature, rather than a hiss over it.
+    ghost = .055*np.sin(7*phase+1.2*np.sin(TAU*2.4*t))*open_voice*jaw
+    dry = voice + ghost
+    # Dense, dark reflections of the actual voice form the cavern tail.
+    rng = np.random.default_rng(41)
+    frequencies = np.fft.rfftfreq(t.size, 1 / SR)
+    dark = np.fft.irfft(np.fft.rfft(dry) / (1 + (frequencies/1020)**2), t.size)
+    wet = dry.copy()
+    for i in range(26):
+        delay = .059 + i*.0185 + rng.uniform(0,.012)
         offset = round(delay * SR)
-        echo[offset:] += gain * dry[:-offset]
-    return echo * (1 - ramp(t, 1.75, 2.177)), -4
+        wet[offset:] += dark[:-offset] * (.118 * np.exp(-delay/.28)) * (1 if i%3 else -.47)
+    return wet * (1 - ramp(t, 1.78, 2.178)), -4
 
 
 def main():
