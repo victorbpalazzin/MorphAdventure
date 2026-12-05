@@ -52,7 +52,9 @@ def render_sfx(names):
     import sfx
     import export
     os.makedirs(os.path.join(OUT, "sfx"), exist_ok=True)
-    for name in names or list(sfx.SFX):
+    # Keep the reference edits when regenerating the synthesized soundtrack.
+    adapted = {"beam", "boss_hurt", "boss_roar"}
+    for name in names or [key for key in sfx.SFX if key not in adapted]:
         audio, peak = sfx.SFX[name]()
         info = export.export_sfx(audio, os.path.join(OUT, "sfx", name + ".wav"), peak_db=peak, mono=audio.ndim == 1)
         manifest_update("sfx", name, info)

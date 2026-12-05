@@ -97,9 +97,10 @@
     "beam": {
       "channels": 1,
       "file": "beam.wav",
-      "rms_dbfs": -22.49,
-      "sample_peak_dbfs": -4,
+      "rms_dbfs": -22.43,
+      "sample_peak_dbfs": -4.5,
       "seconds": 1.416667,
+      "source": "Raio de energia .m4a.mp4",
       "sr": 44100
     },
     "boost_double": {
@@ -140,9 +141,10 @@
     "boss_hurt": {
       "channels": 1,
       "file": "boss_hurt.wav",
-      "rms_dbfs": -22.98,
-      "sample_peak_dbfs": -5,
-      "seconds": 0.78,
+      "rms_dbfs": -20.14,
+      "sample_peak_dbfs": -6.5,
+      "seconds": 0.56,
+      "source": "Raio de energia .m4a.mp4",
       "sr": 44100
     },
     "boss_phase": {
@@ -153,9 +155,10 @@
     "boss_roar": {
       "channels": 1,
       "file": "boss_roar.wav",
-      "rms_dbfs": -17.05,
-      "sample_peak_dbfs": -4,
-      "seconds": 2.18,
+      "rms_dbfs": -18.31,
+      "sample_peak_dbfs": -4.0,
+      "seconds": 2.1,
+      "source": "Rugido grootspectro.m4a.mp4",
       "sr": 44100
     },
     "boss_shot": {
