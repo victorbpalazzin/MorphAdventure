@@ -97,10 +97,10 @@
     "beam": {
       "channels": 1,
       "file": "beam.wav",
-      "rms_dbfs": -22.34,
+      "rms_dbfs": -18.27,
       "sample_peak_dbfs": -4.5,
       "seconds": 1.416667,
-      "source": "Raio de energia .m4a.mp4",
+      "source": "raio teste.mp3",
       "sr": 44100
     },
     "boost_double": {
@@ -141,10 +141,10 @@
     "boss_hurt": {
       "channels": 1,
       "file": "boss_hurt.wav",
-      "rms_dbfs": -20.14,
-      "sample_peak_dbfs": -6.5,
-      "seconds": 0.56,
-      "source": "Raio de energia .m4a.mp4",
+      "rms_dbfs": -17.54,
+      "sample_peak_dbfs": -7.5,
+      "seconds": 0.369977,
+      "source": "raio teste.mp3",
       "sr": 44100
     },
     "boss_phase": {

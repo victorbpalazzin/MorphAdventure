@@ -7,8 +7,8 @@ Musicas e efeitos sintetizados
     repositorio (tools/audio: Python + numpy + scipy; codificacao com ffmpeg/libvorbis).
 
 Origem
-    Megarraio, impacto e rugido: edicoes das duas referencias fornecidas
-    para o jogo ("Raio de energia .m4a.mp4" e "Rugido grootspectro.m4a.mp4").
+    Megarraio e impacto: edicoes da referencia "raio teste.mp3".
+    Rugido: edicao da referencia "Rugido grootspectro.m4a.mp4".
     Esses efeitos foram tratados com tools/audio/adapt_final_battle.py.
     As musicas e os demais efeitos sao gerados por codigo.
 

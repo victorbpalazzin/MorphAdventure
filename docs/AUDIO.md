@@ -136,10 +136,11 @@ O renderizador geral preserva esses três arquivos por padrão. Para reproduzir
 as edições com Python, NumPy e FFmpeg:
 
 ```bash
-python3 tools/audio/adapt_final_battle.py "Raio de energia .m4a.mp4" "Rugido grootspectro.m4a.mp4"
+python3 tools/audio/adapt_final_battle.py "raio teste.mp3" "Rugido grootspectro.m4a.mp4"
 ```
 
-O feixe tem 85 passos a 60 Hz, o impacto recebe um evento separado no passo 35,
+O segundo arquivo é opcional quando a edição é só do megarraio. O feixe tem
+85 passos a 60 Hz, o impacto recebe um evento separado no passo 35,
 e o rugido tem a duração dos 126 passos de pose, com reprodução na afinação
 original. A síntese anterior continua disponível em `final_battle.py`.
 
