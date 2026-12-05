@@ -173,7 +173,7 @@ static void Validate(void)
         snprintf(path,sizeof(path),"%s/janela-%dx%d.png",directory,sizes[i][0],sizes[i][1]);
         MORPH_CHECK(ExportImage(screen,path));UnloadImage(screen);
     }
-    GameInput menu={.focused=true,.pointer_inside=true,.pointer_pressed=true,.pointer={765,500}};
+    GameInput menu={.focused=true,.pointer_inside=true,.pointer_pressed=true,.pointer={828,498}};
     GameAdvance(&game,MORPH_STEP_SECONDS,menu);MORPH_CHECK(game.state.mode==GAME_INTRO);
     Command(COMMAND_START);MORPH_CHECK(game.state.world==0 && game.state.lives==3 && game.state.score==0 && EffectsInspect().particles==0);
     puts("PASS ui-flow: all real modules, six continuous portals, real defeat/retry, pause, pure draw and screenshots at three window sizes; energy uses explicit test setup; progress follows real core");
@@ -245,8 +245,10 @@ int main(int argc,char **argv)
 {
     bool capture=argc==3 && strcmp(argv[1],"--capture")==0;
     bool motion_preview=argc==3 && strcmp(argv[1],"--motion-preview")==0;
-    if(capture||motion_preview)directory=argv[2];
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE|((capture||motion_preview)?FLAG_WINDOW_HIDDEN:0));
+    bool victory_preview=argc==3 && strcmp(argv[1],"--victory-preview")==0;
+    bool record=capture||motion_preview||victory_preview;
+    if(record)directory=argv[2];
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE|(record?FLAG_WINDOW_HIDDEN:0));
     InitWindow(960,540,"Morph Adventure - laboratorio de integracao");MORPH_CHECK(IsWindowReady());SetExitKey(KEY_NULL);SetWindowMinSize(480,270);
     UiLoadArtwork();
     canvas=LoadRenderTexture(960,540);MORPH_CHECK(IsRenderTextureValid(canvas));SetTextureFilter(canvas.texture,TEXTURE_FILTER_BILINEAR);
@@ -260,6 +262,15 @@ int main(int argc,char **argv)
             char name[32];snprintf(name,sizeof(name),"frame-%03d",frame);Capture(name);
         }
         MORPH_CHECK(game.state.mode==GAME_INTRO);
+    }else if(victory_preview){
+        /* Presentation fixture. Validate() exercises victory through actual combat. */
+        game.state.mode=GAME_WON;
+        game.state.score=600;
+        for(int frame=0;frame<90;frame++){
+            Tick();Tick();
+            char name[32];snprintf(name,sizeof(name),"frame-%03d",frame);Capture(name);
+        }
+        MORPH_CHECK(game.state.mode==GAME_WON);
     }else if(capture){Validate();ValidateFlight();}else{
         SetTargetFPS(60);
         while(!WindowShouldClose() && !IsKeyPressed(KEY_ESCAPE)){

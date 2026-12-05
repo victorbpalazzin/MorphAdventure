@@ -150,7 +150,7 @@ static void Boss(void)
     }
     for (int i = 0; i < 240 && game.state.mode == GAME_BOSS; i++) Tick();
     MORPH_CHECK(game.state.mode == GAME_WON);
-    Wait(0.6);
+    Wait(1.2);
     Capture("edu-13-vitoria");
 }
 

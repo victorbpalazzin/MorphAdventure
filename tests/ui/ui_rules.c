@@ -31,9 +31,9 @@ static void CheckInput(void)
     d=api.input(api.life.context,&g,&in);
     MORPH_CHECK(d.command==COMMAND_NONE && UiTakeFullscreenRequest());
     in.pointer_pressed=true;
-    g.mode=GAME_WON;in.pointer=(GameVec2){765,450};
+    g.mode=GAME_WON;in.pointer=(GameVec2){638,498};
     MORPH_CHECK(api.input(api.life.context,&g,&in).command==COMMAND_RETRY);
-    in.pointer=(GameVec2){765,500};MORPH_CHECK(api.input(api.life.context,&g,&in).command==COMMAND_RESTART);
+    in.pointer=(GameVec2){828,498};MORPH_CHECK(api.input(api.life.context,&g,&in).command==COMMAND_RESTART);
     in.pointer_inside=false;MORPH_CHECK(api.input(api.life.context,&g,&in).command==COMMAND_NONE);
     g.mode=GAME_PLAY;in.pointer_inside=true;in.pointer=(GameVec2){915,40};d=api.input(api.life.context,&g,&in);
     MORPH_CHECK(d.command==COMMAND_TOGGLE_PAUSE && d.consumes_pointer);

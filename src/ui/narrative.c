@@ -3,14 +3,11 @@
 #include "player/player.h"
 #include "effects/boss_visual.h"
 #include "raylib.h"
-#include "rlgl.h"
 #include <math.h>
-#include <stdio.h>
-#include <string.h>
-#include <inttypes.h>
-static Texture2D official_logo;
-static Shader opening_shader;
+static Texture2D official_logo, victory_glade;
+static Shader opening_shader, victory_shader;
 static int opening_time_location=-1, opening_reveal_location=-1;
+static int victory_time_location=-1;
 
 static const char *ArtworkPath(const char *name)
 {
@@ -25,6 +22,14 @@ void UiLoadArtwork(void)
         SetTextureFilter(official_logo,TEXTURE_FILTER_BILINEAR);
         SetTextureWrap(official_logo,TEXTURE_WRAP_CLAMP);
     }
+    const char *glade=ArtworkPath("victory-glade.png");
+    if(FileExists(glade)){
+        victory_glade=LoadTexture(glade);
+        if(IsTextureValid(victory_glade))SetTextureFilter(victory_glade,TEXTURE_FILTER_BILINEAR);
+    }
+    const char *victory_effect=ArtworkPath("victory-glade.fs");
+    if(FileExists(victory_effect))victory_shader=LoadShader(NULL,victory_effect);
+    if(IsShaderValid(victory_shader))victory_time_location=GetShaderLocation(victory_shader,"victorySeconds");
     const char *path=ArtworkPath("opening.fs");
     if(FileExists(path))opening_shader=LoadShader(NULL,path);
     if(IsShaderValid(opening_shader)){
@@ -36,10 +41,15 @@ void UiLoadArtwork(void)
 void UiUnloadArtwork(void)
 {
     if(IsTextureValid(official_logo))UnloadTexture(official_logo);
+    if(IsTextureValid(victory_glade))UnloadTexture(victory_glade);
+    victory_glade=(Texture2D){0};
     if(IsShaderValid(opening_shader))UnloadShader(opening_shader);
+    if(IsShaderValid(victory_shader))UnloadShader(victory_shader);
     official_logo=(Texture2D){0};
     opening_shader=(Shader){0};
     opening_time_location=opening_reveal_location=-1;
+    victory_shader=(Shader){0};
+    victory_time_location=-1;
 }
 
 static Color C(unsigned hex){return GetColor(hex);}
@@ -122,89 +132,113 @@ void UiSpectralBackdrop(float t)
         DrawCircle((int)x,(int)y,1+(i%7==0),Fade(i%5==0?C(0xffdba8ff):C(0xd5a4ffff),opacity));
     }
 }
-static void Text(const char *text,int x,int y,int size,Color color)
-{DrawText(text,x,y,size,color);}
-static int Paragraph(const char *text,int y,int size,Color color)
+typedef struct VictoryHero {
+    int world;
+    float x,y,ground,scale,phase,hop;
+    bool face_left;
+    unsigned light;
+} VictoryHero;
+
+static void VictoryLandscape(float t)
 {
-    char line[256]={0},word[128];size_t used=0;
-    while(*text){
-        while(*text==' ')text++;
-        size_t n=0;while(*text && *text!=' ' && n<sizeof(word)-1)word[n++]=*text++;
-        word[n]=0;if(!n)break;
-        char candidate[384];snprintf(candidate,sizeof(candidate),"%s%s%s",line,used?" ":"",word);
-        if(used && MeasureText(candidate,size)>320){Text(line,605,y,size,color);y+=size+6;used=0;line[0]=0;}
-        if(used)line[used++]=' ';
-        if(used+n<sizeof(line)){memcpy(line+used,word,n+1);used+=n;}
+    if(IsTextureValid(victory_glade)){
+        float scale=fmaxf((float)MORPH_WIDTH/victory_glade.width,(float)MORPH_HEIGHT/victory_glade.height);
+        float w=MORPH_WIDTH/scale,h=MORPH_HEIGHT/scale;
+        Rectangle src={(victory_glade.width-w)*.5f,(victory_glade.height-h)*.5f,w,h};
+        if(victory_time_location>=0){
+            SetShaderValue(victory_shader,victory_time_location,&t,SHADER_UNIFORM_FLOAT);
+            BeginShaderMode(victory_shader);
+        }
+        DrawTexturePro(victory_glade,src,
+            (Rectangle){0,0,MORPH_WIDTH,MORPH_HEIGHT},(Vector2){0},0,WHITE);
+        if(victory_time_location>=0)EndShaderMode();
+    }else{
+        DrawRectangleGradientV(0,0,MORPH_WIDTH,MORPH_HEIGHT,C(0x675487ff),C(0x1a2d40ff));
+        DrawCircleGradient(717,110,225,Fade(C(0xffdda9ff),.28f),BLANK);
+        BossDrawPortrait(t,true);
     }
-    if(used){Text(line,605,y,size,color);y+=size+6;}return y;
+
+    float fading=expf(-t*.63f);
+    DrawCircleGradient(635,268,72,Fade(C(0xaa58ffff),.13f*fading),BLANK);
+    for(int i=0;i<25;i++){
+        float life=fminf(1,t/(2.9f+i%9*.32f));
+        float x=566+i*37%149+sinf(life*7+i)*22*life;
+        float y=270-i*11%46-life*(48+i%7*13);
+        float alpha=(1-life)*fading;
+        DrawCircleGradient((int)x,(int)y,8+i%5,Fade(C(0xb979ffff),.32f*alpha),BLANK);
+        DrawCircleV((Vector2){x,y},1+i%3*.45f,Fade(C(0xe7b6ffff),.65f*alpha));
+    }
+    for(int i=0;i<40;i++){
+        float life=fmodf(t*(.13f+i%3*.03f)+i*.38197f,1.0f);
+        float x=38+(i*109%875)+22*sinf(life*5+i);
+        float y=420-life*(315+i%9*13);
+        float alpha=sinf(PI*life)*(.28f+i%4*.10f);
+        Color light=C(i%4==0?0x90dfedff:i%3==0?0xeeb0ddff:0xffdeb5ff);
+        DrawCircleGradient((int)x,(int)y,4+i%4,Fade(light,.57f*alpha),BLANK);
+        DrawCircleV((Vector2){x,y},.7f+i%3*.27f,Fade(light,alpha));
+    }
 }
-static void Trees(float t)
+
+static void VictoryCelebration(float t)
 {
-    for(int layer=0;layer<3;layer++)for(int i=0;i<7;i++){
-        float x=i*104.0f-24+layer*27,y=160+layer*34+(i%3)*30;
-        Color trunk=C(layer==0?0x9fc6a7ff:layer==1?0x689d86ff:0x345e61ff);
-        float width=10+layer*7;DrawLineEx((Vector2){x,485},(Vector2){x+12,y},width,trunk);
+    /* An airborne pair circles the others, while the fish jumps near the water. */
+    const VictoryHero heroes[]={
+        {0,188,311,382,1.39f,.40f,13,false,0xffd28cff},
+        {2,345,343,397,1.39f,1.6f,16,false,0xe6aaffff},
+        {5,736,350,415,1.59f,1.15f,16,true,0xfbdca4ff},
+        {1,267,385,428,1.44f,.57f,24,false,0x86d9faff},
+        {3,489,402,445,1.53f,.12f,14,false,0xb0e7ffff},
+        {4,611,408,435,1.66f,1.5f,13,true,0xd0e6a9ff}
+    };
+    for(unsigned i=0;i<sizeof(heroes)/sizeof(*heroes);i++){
+        const VictoryHero *h=&heroes[i];
+        float pulse=sinf(t*(2.6f+.08f*i)+h->phase);
+        bool airborne=h->world==0||h->world==2||h->world==5;
+        float hop=airborne?(.55f+.45f*pulse):powf(fmaxf(0,pulse),1.7f);
+        float x=h->x+sinf(t*1.65f+h->phase)*(airborne?7.0f:3.0f);
+        float y=h->y-hop*h->hop;
+        Color light=C(h->light);
+        DrawEllipse((int)(x+5),(int)h->ground,32+5*hop,6,Fade(C(0x160f29ff),airborne?.23f:.43f-.12f*hop));
+        DrawCircleGradient((int)x,(int)(y-12),49,Fade(light,.14f),BLANK);
+        if(h->world==1){
+            float ripple=fmodf(t*.47f+.44f,1.0f);
+            DrawEllipseLines((int)x,(int)h->ground,15+31*ripple,3+6*ripple,Fade(light,.65f*(1-ripple)));
+        }
+        PlayerDrawPortrait(h->world,(GameVec2){x,y},h->scale,t+h->phase,true,h->face_left);
+        for(int j=0;j<3;j++){
+            float age=fmodf(t*.38f+j*.315f+i*.141f,1);
+            float a=j*2.4f+i+age*.83f;
+            float side=cosf(a)*(39+age*14);
+            float up=sinf(a)*21-age*22;
+            DrawCircleV((Vector2){x+side,y+up},1.2f+j*.37f,Fade(light,.62f*sinf(PI*age)));
+        }
+    }
+}
+
+static void ForegroundBlooms(float t)
+{
+    for(int i=0;i<21;i++){
+        float x=i<11?9+i*13:824+(i-11)*14;
+        float ground=455+(i*47%31);
+        float height=16+(i*23%39);
+        float bend=(4+i%4)*sinf(t*(1.17f+(i%3)*.09f)+i*.72f);
+        Vector2 foot={x,ground},head={x+bend+3,ground-height};
+        Color stem=C(i%3==0?0x527d72ff:0x4d665dff);
+        DrawLineEx(foot,head,1.35f,Fade(stem,.81f));
+        float direction=i%2?1:-1;
+        DrawEllipse((int)(x+bend*.5f+direction*4),(int)(ground-height*.52f),6,2.4f,Fade(stem,.84f));
+        Color petal=C(i%3==0?0xf6a4d7ff:i%3==1?0xdc7eaeff:0xbc9cdbff);
         for(int j=0;j<4;j++){
-            float yy=y+j*46,side=j%2?1:-1;
-            DrawLineEx((Vector2){x+9,yy+48},(Vector2){x+side*(28+j*6),yy},width*.4f,trunk);
-            DrawEllipse((int)(x+side*24),(int)yy,32+layer*4,14,Fade(C(0x87b983ff),.36f));
+            float a=(float)j*PI*.5f+bend*.047f;
+            DrawCircleV((Vector2){head.x+cosf(a)*2.6f,head.y+sinf(a)*2.2f},2.25f,Fade(petal,.82f));
         }
-    }
-    for(int i=0;i<8;i++){
-        float x=fmodf(i*93+t*9,680)-70,y=190+(i%3)*66;
-        DrawEllipse((int)x,(int)y,110,22,Fade(C(0xf9edbdff),.08f));
+        DrawCircleV(head,1.15f,C(0xffd7a0ff));
     }
 }
-static void Celebrate(float t)
+
+void UiVictoryScene(float seconds)
 {
-    BeginScissorMode(0,0,580,540);
-    DrawRectangleGradientV(0,0,580,540,C(0xaadfd5ff),C(0xf8dfafff));
-    DrawCircleGradient(306,120,200,Fade(C(0xfff4bfff),.32f),BLANK);
-    DrawCircle(306,120,55,C(0xfff1b5ff));
-    Trees(t);
-    for(int i=0;i<3;i++)DrawCircleLines(305,146,110+i*10,Fade(C(0xfff5c6ff),.3f));
-    rlPushMatrix();
-    rlTranslatef(300,310,0);rlRotatef(77,0,0,1);rlScalef(.68f,.68f,1);
-    rlTranslatef(-750,-300,0);BossDrawPortrait(t,true);rlPopMatrix();
-    DrawEllipse(275,545,395,183,C(0x628b69ff));
-    DrawEllipse(258,550,355,166,C(0x8caf7aff));
-    DrawEllipse(256,556,302,154,C(0xb5c78aff));
-    const GameVec2 poses[]={{89,383},{233,392},{385,379},{152,447},{314,445},{470,441}};
-    for(int i=0;i<6;i++){
-        float bounce=fabsf(sinf(t*2.7f+i*.8f))*10;
-        GameVec2 p={poses[i].x,poses[i].y-bounce};float scale=i<3?1.35f:1.52f;
-        DrawEllipse((int)p.x,(int)poses[i].y+32,34,8,Fade(C(0x121b2aff),.25f));
-        PlayerDrawPortrait(i,p,scale,t+i*.13f,true);
-    }
-    for(int i=0;i<38;i++){
-        float x=fmodf(i*97.0f+t*13,550),y=fmodf(i*61.0f+540-fmodf(t*14,540),540);
-        Color color=ColorFromHSV((float)(i*43%360),.45f,.95f);
-        if(y<350 || x<35 || x>535){
-            DrawCircle((int)x,(int)y,i%3+1,Fade(color,.65f));
-            if(i%4==0){DrawLine((int)x-4,(int)y,(int)x+4,(int)y,Fade(color,.6f));DrawLine((int)x,(int)y-4,(int)x,(int)y+4,Fade(color,.6f));}
-        }
-    }
-    for(int i=0;i<20;i++){
-        float x=i*31.0f-10,y=484+(i%4)*6;
-        Color leaf=C(0x426d59ff);
-        DrawLineEx((Vector2){x,y+28},(Vector2){x+7,y},2,leaf);
-        DrawEllipse((int)x+9,(int)y+8,8,3,leaf);
-        if(i%3==0){DrawCircle((int)x+7,(int)y,4,C(0xffe7b0ff));DrawCircle((int)x+7,(int)y,1,C(0xcfa365ff));}
-    }
-    DrawRectangleGradientV(0,486,580,54,BLANK,Fade(C(0x214d44ff),.85f));
-    EndScissorMode();
-}
-void UiNarrativeDraw(const UiState *s,const GameState *g)
-{
-    float t=s->narrative_seconds;
-    Celebrate(t);
-    DrawRectangleGradientV(580,0,380,540,C(0x282044ff),C(0x161429ff));
-    DrawLine(580,25,580,515,C(0xaa8ec377));
-    Text("O EQUILÍBRIO RESTAURADO",605,42,14,C(0xdab9ffff));
-    Text("Vitória!",603,78,47,C(0xffdeb3ff));
-    DrawLine(605,146,925,146,C(0xaa8ec377));
-    int y=Paragraph("Grootspectro caiu. Os seis mundos voltaram a florescer.",180,22,C(0xf0e5faff));
-    Paragraph("Os heróis celebram juntos a natureza restaurada.",y+22,18,C(0xbcf8d9ff));
-    char score[80];snprintf(score,sizeof(score),"Pontuação final  %" PRIu64,g->score);
-    Text(score,605,380,20,C(0xffdeb3ff));
+    VictoryLandscape(seconds);
+    VictoryCelebration(seconds);
+    ForegroundBlooms(seconds);
 }
