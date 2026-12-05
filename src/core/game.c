@@ -488,7 +488,7 @@ void GameAdvance(Game *g, double seconds, GameInput input)
     if (g->state.mode == GAME_QUIZ) { QuizFrame(g, seconds, command); return; }
     if (!Active(g->state.mode)) {
         g->accumulator = 0; g->pending_impulse = false; g->pending_attack = false;
-        if ((g->state.mode==GAME_INTRO || g->state.mode==GAME_WON) && isfinite(seconds) && seconds>0) {
+        if ((g->state.mode==GAME_INTRO || g->state.mode==GAME_WON || g->state.mode==GAME_LOST) && isfinite(seconds) && seconds>0) {
             FrameContext presentation={.ui_seconds=(float)fmin(seconds,.1)};
             ItemsView items=ReadItems(g);
             if(g->state.mode!=GAME_ERROR)g->modules.ui.step(g->modules.ui.life.context,&g->state,&presentation,&items);

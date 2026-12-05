@@ -27,23 +27,28 @@ target_link_libraries(morph-adventure PRIVATE morph_core morph::raylib)
 morph_project_target(morph-adventure)
 morph_standalone_runtime(morph-adventure)
 
+# Assets stay next to the executable in all build configurations.
+if(_morph_multi_config)
+    set(_morph_exe_dir "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>")
+else()
+    set(_morph_exe_dir "${CMAKE_CURRENT_BINARY_DIR}")
+endif()
+
+add_custom_target(morph-ui-assets ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/assets/ui" "${_morph_exe_dir}/assets/ui"
+    COMMENT "Sincronizando assets/ui junto do executavel")
+add_dependencies(morph-adventure morph-ui-assets)
+
 # Recursos de áudio ao lado do executável: o jogo procura <pasta do exe>/assets/audio,
 # então funciona igual no build de desenvolvimento e no pacote extraído (sem caminhos absolutos).
 set(_morph_audio_assets "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio")
 if(EXISTS "${_morph_audio_assets}")
-    # Pasta do executável sem depender do alvo (evita ciclo): raiz do build, ou
-    # build/<Config> nos geradores multi-configuração (Visual Studio).
-    if(_morph_multi_config)
-        set(_morph_exe_dir "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>")
-    else()
-        set(_morph_exe_dir "${CMAKE_CURRENT_BINARY_DIR}")
-    endif()
     # Alvo sempre executado: arquivos de áudio atualizados chegam ao build sem recompilar o jogo.
     add_custom_target(morph-audio-assets ALL
         COMMAND ${CMAKE_COMMAND} -E make_directory "${_morph_exe_dir}/assets/audio"
         COMMAND ${CMAKE_COMMAND} -E copy_directory "${_morph_audio_assets}/music" "${_morph_exe_dir}/assets/audio/music"
         COMMAND ${CMAKE_COMMAND} -E copy_directory "${_morph_audio_assets}/sfx" "${_morph_exe_dir}/assets/audio/sfx"
-        COMMENT "Sincronizando assets/audio junto do executavel")
+        COMMENT "Sincronizando recursos junto do executavel")
     add_dependencies(morph-adventure morph-audio-assets)
 else()
     message(WARNING "assets/audio nao encontrado: o jogo rodara em silencio.")

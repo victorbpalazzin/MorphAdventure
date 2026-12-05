@@ -162,9 +162,11 @@ static void Transitions(AudioDirector *d, const GameState *g, int ui_focus)
     const BossState *b = &g->boss;
     if (b->stage != BOSS_DORMANT && d->boss_stage != BOSS_DORMANT && g->run_id == d->run_id) {
         if (b->warning > 0 && !d->boss_warning) Emit(d, CUE_BOSS_WARNING, 0, 1, 0.7f, 0);
-        if (b->projectile_count > d->boss_projectiles) Emit(d, CUE_BOSS_SHOT, 0, Vary(d, 0.05f), 0.75f, 0.4f);
+        if (b->shot_serial != d->boss_shot_serial || b->projectile_count > d->boss_projectiles) Emit(d, CUE_BOSS_SHOT, 0, Vary(d, 0.05f), 0.75f, 0.4f);
         if (b->energy.collected >= b->energy.required && d->combat_collected < b->energy.required && b->energy.required)
             Emit(d, CUE_BATTERY_READY, 0, 1, 0.85f, 0);
+        if (now == GAME_BOSS && b->stage == BOSS_FIGHT && b->roar_serial != d->boss_roar_serial)
+            Emit(d, CUE_BOSS_ROAR, 0, Vary(d, 0.07f), 1.0f, 0.25f);
         if (b->beam_active && !d->beam_active) Emit(d, CUE_BEAM, 0, 1, 1.0f, 0);
         if (b->segments < d->boss_segments) Emit(d, CUE_BOSS_HURT, 0, 1, 0.9f, 0.3f);
         if (b->phase > d->boss_phase && b->stage == BOSS_FIGHT) Emit(d, CUE_BOSS_PHASE, 0, 1, 0.9f, 0);
@@ -233,6 +235,7 @@ void AudioDirectorUpdate(AudioDirector *d, const GameState *g, int ui_focus, dou
     d->mode = g->mode; d->world = g->world; d->lives = g->lives; d->ui_focus = ui_focus;
     d->world_id = g->world_id; d->run_id = g->run_id;
     d->boss_stage = g->boss.stage; d->boss_projectiles = g->boss.projectile_count;
+    d->boss_shot_serial = g->boss.shot_serial; d->boss_roar_serial = g->boss.roar_serial;
     d->boss_segments = g->boss.segments; d->boss_phase = g->boss.phase;
     d->combat_collected = g->boss.energy.collected;
     d->boss_warning = g->boss.warning > 0; d->beam_active = g->boss.beam_active;
@@ -250,5 +253,6 @@ const char *AudioCueName(AudioCue cue)
         "boss_phase", "boss_defeat", "ui_move", "ui_confirm", "ui_back", "ui_pause", "ui_resume", "ui_start", "ui_volume",
         "letter", "quiz_open", "quiz_select", "quiz_correct", "quiz_wrong", "quiz_tick", "quiz_timeout", "quiz_new",
         "quiz_unlock", "revive_open", "revive_success", "revive_fail"};
+    if (cue == CUE_BOSS_ROAR) return "boss_roar";
     return cue >= 0 && cue < CUE_COUNT ? names[cue] : "?";
 }

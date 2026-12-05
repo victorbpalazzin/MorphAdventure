@@ -7,3 +7,6 @@ out/
 # Ferramentas de áudio (Python)
 __pycache__/
 *.pyc
+
+# Preferência de exibição do executável portátil
+morph-display.cfg

@@ -28,6 +28,7 @@ static const SfxDef sfx_defs[] = {
     {CUE_BOSS_APPEAR, {"boss_appear"}, 1, 0.95f}, {CUE_BOSS_WARNING, {"boss_warning"}, 2, 0.7f},
     {CUE_BOSS_SHOT, {"boss_shot"}, 3, 0.7f}, {CUE_COMBAT_ENERGY, {"combat_energy"}, 3, 0.8f},
     {CUE_BATTERY_READY, {"battery_ready"}, 1, 0.85f}, {CUE_BEAM, {"beam"}, 1, 1.0f},
+    {CUE_BOSS_ROAR, {"boss_roar"}, 1, 0.95f},
     {CUE_BOSS_HURT, {"boss_hurt"}, 1, 0.9f}, {CUE_BOSS_PHASE, {"boss_phase"}, 1, 0.9f},
     {CUE_BOSS_DEFEAT, {"boss_defeat"}, 1, 1.0f},
     {CUE_UI_MOVE, {"ui_move"}, 2, 0.6f}, {CUE_UI_CONFIRM, {"ui_confirm"}, 1, 0.75f}, {CUE_UI_BACK, {"ui_back"}, 1, 0.7f},
@@ -54,6 +55,7 @@ typedef struct SfxSlot {
     Sound source[FILES_MAX];
     Sound voice[FILES_MAX][VOICES_MAX];
     bool paused[FILES_MAX][VOICES_MAX];
+    float voice_gain[FILES_MAX][VOICES_MAX];
     int next[FILES_MAX];
     int voices;
     float gain;
@@ -337,12 +339,38 @@ void AudioPlayCue(AudioCueEvent e)
     }
     slot->next[file] = (v + 1) % slot->voices;
     Sound s = slot->voice[file][v];
-    SetSoundVolume(s, Clamp01(e.gain * slot->gain * Volume(AUDIO_SFX)));
+    slot->voice_gain[file][v] = e.gain * slot->gain;
+    SetSoundVolume(s, Clamp01(slot->voice_gain[file][v] * Volume(AUDIO_SFX)));
     SetSoundPitch(s, e.pitch > 0.1f ? e.pitch : 1.0f);
     SetSoundPan(s, Clamp01(0.5f + 0.5f * e.pan));
     slot->paused[file][v] = false;
     PlaySound(s);
     A.stats.cues_played++;
+}
+
+static void RefreshEffectsVolume(void)
+{
+    float volume = Volume(AUDIO_SFX);
+    for (int c = 0; c < CUE_COUNT; c++) {
+        SfxSlot *slot = &A.sfx[c];
+        for (int f = 0; f < FILES_MAX; f++) {
+            if (!slot->valid[f]) continue;
+            for (int v = 0; v < slot->voices; v++) {
+                Sound sound = slot->voice[f][v];
+                if (slot->paused[f][v] || IsSoundPlaying(sound))
+                    SetSoundVolume(sound, Clamp01(slot->voice_gain[f][v] * volume));
+            }
+        }
+    }
+}
+
+static void StopBattleCue(AudioCue cue)
+{
+    SfxSlot *slot = &A.sfx[cue];
+    if (!slot->valid[0]) return;
+    if (slot->paused[0][0] || IsSoundPlaying(slot->voice[0][0]))
+        StopSound(slot->voice[0][0]);
+    slot->paused[0][0] = false;
 }
 
 static void PauseEffects(bool pause)
@@ -452,6 +480,13 @@ void AudioFrame(const GameState *game, int ui_focus, double seconds)
     if (!A.enabled) return;
     float dt = isfinite(seconds) && seconds > 0 ? (float)fmin(seconds, 0.1) : 0;
     const MusicPlan *plan = &director->plan;
+    GameMode mode = game->mode == GAME_PAUSED ? game->resume_mode : game->mode;
+    if (mode != GAME_BOSS || game->boss.stage != BOSS_FIGHT) StopBattleCue(CUE_BOSS_ROAR);
+    if (mode != GAME_BOSS) {
+        StopBattleCue(CUE_BEAM);
+        StopBattleCue(CUE_BOSS_HURT);
+    }
+    RefreshEffectsVolume();
     /* efeitos de pausa/retomada tocam mesmo com o resto congelado */
     for (unsigned i = 0; i < director->cue_count; i++) {
         AudioCue c = director->cues[i].cue;

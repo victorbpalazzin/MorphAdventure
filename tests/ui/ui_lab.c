@@ -65,7 +65,7 @@ static void Validate(void)
     MORPH_CHECK(game.modules.player.view(game.modules.player.life.context).vertical_velocity==before.vertical_velocity);
     Capture("03-pausa");Command(COMMAND_RESUME);
     game.state.lives=1;for(int i=0;i<300 && game.state.mode!=GAME_LOST;i++)Tick();
-    MORPH_CHECK(game.state.mode==GAME_LOST);Capture("04-derrota");Command(COMMAND_RETRY);
+    MORPH_CHECK(game.state.mode==GAME_LOST);for(int i=0;i<32;i++)Tick();Capture("04-derrota");Command(COMMAND_RETRY);
     MORPH_CHECK(game.state.lives==3 && game.state.score==0);
     for(int world=0;world<6;world++){
         MORPH_CHECK(game.state.world==world && game.state.mode==GAME_PLAY);
@@ -119,7 +119,7 @@ static void Validate(void)
     GameState won=game.state;for(int i=0;i<60;i++)Tick();
     MORPH_CHECK(memcmp(&won,&game.state,sizeof(won))==0);
     Capture("09-vitoria");
-    const int sizes[][2]={{480,270},{800,600},{1280,720}};
+    const int sizes[][2]={{480,270},{1024,640},{1280,720}};
     for(int i=0;i<3;i++){
         SetWindowSize(sizes[i][0],sizes[i][1]);
         for(int settle=0;settle<4;settle++)Present();
@@ -180,7 +180,7 @@ static void ValidateFlight(void)
     game.modules.items.life.reset_world(game.modules.items.life.context,&game.state,game.config);
     game.modules.effects.life.reset_world(game.modules.effects.life.context,&game.state,game.config);
     BossBegin(&game.state.boss,4);
-    unsigned stages=0;int ticks=0;bool crossed=false;
+    unsigned stages=0;int ticks=0;bool crossed=false,captured_roar=false;
     for(;ticks<14000 && game.state.mode==GAME_BOSS;ticks++){
         const BossState *b=&game.state.boss;
         PlayerView p=game.modules.player.view(game.modules.player.life.context);
@@ -188,6 +188,9 @@ static void ValidateFlight(void)
             .attack_pressed=b->energy.collected==b->energy.required && !b->beam_active};
         GameAdvance(&game,MORPH_STEP_SECONDS,in);
         MORPH_CHECK(game.state.mode!=GAME_ERROR);
+        if(!captured_roar && b->stage==BOSS_FIGHT && b->roar_pose>.50f && b->roar_pose<.64f){
+            Capture("boss-rugido");captured_roar=true;
+        }
         for(unsigned j=0;j<b->projectile_count;j++)if(!crossed && b->projectiles[j].position.x<140){
             Capture("boss-tiro-apos-jogador");crossed=true;
         }
@@ -204,6 +207,7 @@ int main(int argc,char **argv)
     bool capture=argc==3 && strcmp(argv[1],"--capture")==0;
     if(capture){directory=argv[2];}SetConfigFlags(FLAG_WINDOW_RESIZABLE|(capture?FLAG_WINDOW_HIDDEN:0));
     InitWindow(960,540,"Morph Adventure - laboratorio de integracao");MORPH_CHECK(IsWindowReady());SetExitKey(KEY_NULL);SetWindowMinSize(480,270);
+    UiLoadArtwork();
     canvas=LoadRenderTexture(960,540);MORPH_CHECK(IsRenderTextureValid(canvas));SetTextureFilter(canvas.texture,TEXTURE_FILTER_BILINEAR);
     GameModules modules=MorphCreateModules();MORPH_CHECK(GameInitMode(&game,&modules,false) && game.ready); /* arcade flow; educational flow: tests/edu */
     if(capture){Validate();ValidateFlight();}else{
@@ -221,5 +225,5 @@ int main(int argc,char **argv)
         }
     }
     GameShutdown(&game);MORPH_CHECK(WorldsInspect().live_targets==0 && EffectsInspect().particles==0);
-    GameShutdown(&game);UnloadRenderTexture(canvas);CloseWindow();return 0;
+    GameShutdown(&game);UnloadRenderTexture(canvas);UiUnloadArtwork();CloseWindow();return 0;
 }

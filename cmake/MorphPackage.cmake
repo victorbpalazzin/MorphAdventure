@@ -13,6 +13,9 @@ endif()
 
 install(TARGETS ${_morph_package_targets} RUNTIME DESTINATION .)
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/package/LEIA-ME.txt" DESTINATION .)
+if(TARGET morph-adventure)
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/ui" DESTINATION assets)
+endif()
 # Áudio: o jogo procura <pasta do executável>/assets/audio (caminho relativo, portátil).
 if(TARGET morph-adventure AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio")
     install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/music" "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/sfx"

@@ -25,6 +25,7 @@ typedef enum AudioCue {
     /* Versão educativa */
     CUE_LETTER, CUE_QUIZ_OPEN, CUE_QUIZ_SELECT, CUE_QUIZ_CORRECT, CUE_QUIZ_WRONG, CUE_QUIZ_TICK,
     CUE_QUIZ_TIMEOUT, CUE_QUIZ_NEW, CUE_QUIZ_UNLOCK, CUE_REVIVE_OPEN, CUE_REVIVE_SUCCESS, CUE_REVIVE_FAIL,
+    CUE_BOSS_ROAR,
     CUE_COUNT
 } AudioCue;
 
@@ -72,7 +73,7 @@ typedef struct AudioDirector {
     GameMode mode;
     int world, lives, ui_focus;
     uint32_t world_id, run_id;
-    unsigned boss_projectiles, boss_segments, boss_phase, combat_collected;
+    unsigned boss_projectiles, boss_shot_serial, boss_roar_serial, boss_segments, boss_phase, combat_collected;
     BossStage boss_stage;
     bool boss_warning, beam_active;
     unsigned quiz_serial;                /* desafio educativo: muda a cada pergunta/fase */

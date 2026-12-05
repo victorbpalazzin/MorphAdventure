@@ -52,7 +52,7 @@ try {
     }
     $game = Join-Path $pkg.FullName "morph-adventure.exe"
     if (Test-Path $game) {
-        foreach ($f in @("assets\audio\music\menu.ogg", "assets\audio\music\boss_3.ogg", "assets\audio\sfx\beam.ogg", "CREDITOS.txt")) {
+        foreach ($f in @("assets\audio\music\menu.ogg", "assets\audio\music\boss_3.ogg", "assets\audio\sfx\beam.wav", "assets\audio\sfx\boss_roar.wav", "assets\ui\official-logo.png", "CREDITOS.txt")) {
             if (-not (Test-Path (Join-Path $pkg.FullName $f))) { throw "Pacote sem $f" }
         }
         Invoke-Step "Jogo e áudio a partir da pasta limpa" {

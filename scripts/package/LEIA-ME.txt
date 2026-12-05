@@ -4,14 +4,22 @@ MORPH ADVENTURE - versao desktop (C99 + raylib 5.5)
 Como abrir
     Windows: de dois cliques em morph-adventure.exe.
     Linux:   ./morph-adventure
-    Mantenha a pasta "assets" ao lado do executavel: e la que ficam as
-    musicas e os efeitos sonoros. Sem ela, o jogo funciona em silencio.
+    Mantenha a pasta "assets" ao lado do executavel. Ela contem a
+    logo oficial, as musicas e os efeitos sonoros.
 
 Controles
     Espaco / Seta para cima / W ou clique: voar
     J: megarraio na batalha final
     P: pausar e continuar
+    F11 ou Alt + Enter: alternar entre janela e tela cheia.
+    A opcao Tela cheia tambem esta no menu inicial.
     ESC: fechar
+
+Tela cheia
+    No Windows, a tela cheia sem bordas e o padrao na primeira abertura.
+    A preferencia fica em morph-display.cfg ao lado do executavel
+    (se a pasta permitir escrita).
+    Use --windowed para abrir em janela mesmo com tela cheia salva.
 
 Som
     M: liga/desliga o som a qualquer momento.

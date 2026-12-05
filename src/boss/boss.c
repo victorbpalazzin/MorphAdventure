@@ -3,11 +3,13 @@
 #include "items/combat_energy.h"
 #include <math.h>
 #include <string.h>
+enum { ROAR_INTERVAL_STEPS = 5 * 60, ROAR_POSE_STEPS = 126, SHOT_RECOIL_STEPS = 20 };
 GameVec2 BossMouth(const BossState *b)
 {return (GameVec2){741,270+5*sinf(b->clock*.023f)};}
 void BossBegin(BossState *b,unsigned required)
 {
     memset(b,0,sizeof(*b));b->stage=BOSS_INTRO;b->segments=3;b->phase=1;
+    b->roar_timer=ROAR_INTERVAL_STEPS;
     b->attack_timer=100;CombatEnergyReset(&b->energy,required);
 }
 bool BossFire(BossState *b,PlayerView player)
@@ -31,6 +33,8 @@ static void SpawnShot(BossState *b,unsigned index)
     const BossAttackConfig *cfg=&attacks[b->phase-1];
     GameVec2 origin={BossMouth(b).x,BossTargetY(b,index)};
     float speed=cfg->speed+(b->phase>1?.2f*(float)((b->volley+index)%3):0);
+    b->shot_serial++;
+    b->shot_recoil=1;
     b->projectiles[b->projectile_count++]=(BossProjectile){.position=origin,.previous=origin,.velocity={-speed,0},.radius=12};
 }
 static void FireVolley(BossState *b)
@@ -44,6 +48,16 @@ void BossStep(BossState *b,const FrameContext *f,PlayerView player)
 {
     if(b->stage==BOSS_DORMANT || b->stage==BOSS_DONE)return;
     b->clock+=f->normal_steps;b->age+=f->normal_steps;b->hurt=fmaxf(0,b->hurt-f->normal_steps);
+    b->shot_recoil=fmaxf(0,b->shot_recoil-f->normal_steps/SHOT_RECOIL_STEPS);
+    b->roar_pose=fmaxf(0,b->roar_pose-f->normal_steps/ROAR_POSE_STEPS);
+    if(b->stage==BOSS_FIGHT){
+        b->roar_timer-=f->normal_steps;
+        if(b->roar_timer<=0){
+            b->roar_timer+=ROAR_INTERVAL_STEPS;
+            b->roar_pose=1;
+            b->roar_serial++;
+        }
+    }
     float fraction=CombatEnergyFraction(&b->energy);
     b->battery_display+=(fraction-b->battery_display)*(1-expf(-f->ui_seconds*6));
     if(b->stage==BOSS_INTRO){if(b->age>=180){b->stage=BOSS_FIGHT;b->age=0;}return;}
@@ -56,7 +70,7 @@ void BossStep(BossState *b,const FrameContext *f,PlayerView player)
         b->beam_age+=f->normal_steps;
         if(b->beam_age>=35 && !b->beam_hit){
             b->beam_hit=true;b->segments--;b->hurt=65;
-            if(!b->segments){b->stage=BOSS_DYING;b->age=0;b->projectile_count=0;b->warning=0;}
+            if(!b->segments){b->stage=BOSS_DYING;b->age=0;b->projectile_count=0;b->warning=0;b->roar_pose=0;}
         }
         if(b->beam_age>=85){
             b->beam_active=false;b->phase=4-b->segments;

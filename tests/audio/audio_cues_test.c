@@ -124,6 +124,12 @@ static void CheckBoss(void)
     MORPH_CHECK(Count(CUE_BOSS_APPEAR) == 1 && Count(CUE_WORLD_WHOOSH) == 1 && d.plan.track == MUSIC_BOSS);
     MORPH_CHECK(d.plan.layers[0] == 1 && d.plan.layers[1] == 0 && d.plan.layers[2] == 0);
     g.boss.stage = BOSS_FIGHT; Frame();
+    g.boss.roar_serial = 1; Frame(); MORPH_CHECK(Count(CUE_BOSS_ROAR) == 1);
+    Frame(); MORPH_CHECK(Count(CUE_BOSS_ROAR) == 0);
+    g.mode = GAME_PAUSED; g.resume_mode = GAME_BOSS;
+    for (int i = 0; i < 400; i++) { Frame(); MORPH_CHECK(Count(CUE_BOSS_ROAR) == 0); }
+    g.mode = GAME_BOSS; Frame(); MORPH_CHECK(Count(CUE_BOSS_ROAR) == 0);
+    g.boss.roar_serial = 2; Frame(); MORPH_CHECK(Count(CUE_BOSS_ROAR) == 1);
     g.boss.warning = 65; Frame(); MORPH_CHECK(Count(CUE_BOSS_WARNING) == 1);
     Frame(); MORPH_CHECK(Count(CUE_BOSS_WARNING) == 0);                       /* aviso contínuo não repete */
     g.boss.warning = 0; g.boss.projectile_count = 1; Frame(); MORPH_CHECK(Count(CUE_BOSS_SHOT) == 1);
@@ -140,7 +146,8 @@ static void CheckBoss(void)
     MORPH_CHECK(Count(CUE_BOSS_PHASE) == 1 && d.plan.layers[1] == 1 && d.plan.layers[2] == 0);
     g.boss.segments = 1; g.boss.phase = 3; Frame();
     MORPH_CHECK(d.plan.layers[0] == 1 && d.plan.layers[1] == 1 && d.plan.layers[2] == 1);
-    g.boss.segments = 0; g.boss.stage = BOSS_DYING; Frame();
+    g.boss.segments = 0; g.boss.stage = BOSS_DYING; g.boss.roar_serial++; Frame();
+    MORPH_CHECK(Count(CUE_BOSS_ROAR) == 0);
     MORPH_CHECK(Count(CUE_BOSS_DEFEAT) == 1 && d.plan.track == MUSIC_BOSS && d.plan.level == 0); /* encerramento */
     g.boss.stage = BOSS_DONE; g.mode = GAME_WON; Frame(); MORPH_CHECK(d.plan.track == MUSIC_VICTORY);
     /* nova aventura: o estado antigo do boss não gera efeitos fantasmas */

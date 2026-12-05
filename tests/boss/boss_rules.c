@@ -69,6 +69,30 @@ static void Clock(void)
     MORPH_CHECK_NEAR(a.attack_timer,b.attack_timer,.05f);
     MORPH_CHECK(a.clock==68 && b.clock==100);
 }
+static void PresentationEvents(void)
+{
+    BossState b;BossBegin(&b,4);
+    FrameContext f=Frame(.68f);PlayerView p=Player();
+    for(int i=0;i<180;i++)BossStep(&b,&f,p);
+    MORPH_CHECK(b.stage==BOSS_FIGHT && b.roar_serial==0);
+    for(int i=0;i<299;i++)BossStep(&b,&f,p);
+    MORPH_CHECK(b.roar_serial==0 && b.roar_pose==0 && b.shot_serial==1);
+    BossStep(&b,&f,p);
+    MORPH_CHECK(b.roar_serial==1 && b.roar_pose==1);
+    for(int i=0;i<299;i++)BossStep(&b,&f,p);
+    MORPH_CHECK(b.roar_serial==1 && b.roar_pose==0);
+    BossStep(&b,&f,p);
+    MORPH_CHECK(b.roar_serial==2);
+    b.segments=1;b.energy.collected=b.energy.required;
+    MORPH_CHECK(BossFire(&b,p));
+    for(int i=0;i<35;i++)BossStep(&b,&f,p);
+    MORPH_CHECK(b.stage==BOSS_DYING && b.roar_pose==0);
+    for(int i=0;i<400;i++)BossStep(&b,&f,p);
+    MORPH_CHECK(b.stage==BOSS_DONE && b.roar_serial==2);
+    BossBegin(&b,4);
+    MORPH_CHECK(b.roar_serial==0 && b.shot_serial==0 && b.roar_timer==300);
+}
+
 static void Lifetime(void)
 {
     BossState b;BossBegin(&b,4);b.stage=BOSS_FIGHT;b.attack_timer=10000;
@@ -88,4 +112,4 @@ static void Lifetime(void)
     p.position.y=400;MORPH_CHECK(!BossTouches(&b,p));
     while(b.projectile_count)BossStep(&b,&f,p);
 }
-int main(void){Energy();Combat();Clock();Lifetime();puts("PASS boss: reoffers, configurable energy, warnings/collisions, 3 phases, exactly 3 hits, delayed defeat and scaled projectile time");return 0;}
+int main(void){Energy();Combat();Clock();PresentationEvents();Lifetime();puts("PASS boss: reoffers, configurable energy, warnings/collisions, 3 phases, exactly 3 hits, delayed defeat and scaled projectile time");return 0;}

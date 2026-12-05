@@ -4,16 +4,26 @@
 #include <stdio.h>
 #include <string.h>
 static UiState state;
+static bool fullscreen, fullscreen_request;
+void UiSetFullscreen(bool enabled){fullscreen=enabled;}
+bool UiTakeFullscreenRequest(void)
+{
+    bool requested=fullscreen_request;
+    fullscreen_request=false;
+    return requested;
+}
 static bool Init(void *p){memset(p,0,sizeof(UiState));return true;}
 static void Shutdown(void *p){memset(p,0,sizeof(UiState));}
 static void Reset(void *p,const GameState *g,const WorldConfig *c)
-{(void)c;UiState *s=p;memset(s,0,sizeof(*s));s->score=g->score;s->title_steps=185;s->input_mode=g->mode;s->quiz_focus=-1;s->quiz_serial=g->edu.quiz.serial;}
+{(void)c;UiState *s=p;memset(s,0,sizeof(*s));s->score=g->score;s->title_steps=185;s->input_mode=g->mode;s->hover=-1;s->quiz_focus=-1;s->quiz_serial=g->edu.quiz.serial;}
 unsigned UiButtons(GameMode mode,UiButton b[2])
 {
     if(mode==GAME_INTRO || mode==GAME_WON){
         b[0]=(UiButton){{605,mode==GAME_INTRO?438:430,320,46},mode==GAME_INTRO?COMMAND_START:COMMAND_RETRY,mode==GAME_INTRO?"Iniciar Aventura":"Jogar Novamente"};
         b[1]=(UiButton){{605,485,320,36},COMMAND_RESTART,"Menu Principal"};
-        return mode==GAME_INTRO?1:2;
+        if(mode==GAME_INTRO)b[1]=(UiButton){{605,488,320,36},COMMAND_NONE,
+            fullscreen?"Tela cheia: ligada":"Tela cheia: desligada"};
+        return 2;
     }
     if(mode==GAME_PLAY || mode==GAME_PORTAL || mode==GAME_TRANSITION || mode==GAME_BOSS){b[0]=(UiButton){{888,18,54,52},COMMAND_TOGGLE_PAUSE,"II"};return 1;}
     if(mode!=GAME_PAUSED && mode!=GAME_LOST)return 0;
@@ -85,10 +95,13 @@ static bool AudioClick(GameVec2 p)
 static UiDecision Input(void *p,const GameState *g,const GameInput *in)
 {
     UiState *s=p;UiDecision result={0};UiButton buttons[2];unsigned n=UiButtons(g->mode,buttons);
-    if(s->input_mode!=g->mode){s->input_mode=g->mode;s->focus=0;}
+    if(s->input_mode!=g->mode){s->input_mode=g->mode;s->focus=0;s->hover=-1;}
     int nav=s->navigation;bool activate=s->activate;s->navigation=0;s->activate=false;
     if(g->mode==GAME_QUIZ)return QuizInput(s,g,in,nav,activate);
+    s->hover=-1;
     if(!in->focused || !n)return result;
+    if(in->pointer_inside)for(unsigned i=0;i<n;i++)
+        if(Inside(in->pointer,buttons[i].rect))s->hover=(int)i;
     if(nav)s->focus=(s->focus+(nav>0?1:(int)n-1))%(int)n;
     if(s->focus<0 || s->focus>=(int)n)s->focus=0;
     bool modal=g->mode==GAME_INTRO||g->mode==GAME_PAUSED||g->mode==GAME_LOST||g->mode==GAME_WON;
@@ -96,18 +109,30 @@ static UiDecision Input(void *p,const GameState *g,const GameInput *in)
         result.consumes_pointer=modal;
         if(g->mode==GAME_PAUSED && AudioClick(in->pointer)){result.consumes_pointer=true;return result;}
         for(unsigned i=0;i<n;i++)if(Inside(in->pointer,buttons[i].rect)){
-            s->focus=(int)i;result.command=buttons[i].command;result.consumes_pointer=true;return result;
+            s->focus=(int)i;result.command=buttons[i].command;
+            if(result.command==COMMAND_NONE)fullscreen_request=true;
+            result.consumes_pointer=true;return result;
         }
     }
-    if(activate || (modal && in->impulse_pressed))result.command=buttons[s->focus].command;
+    if(activate || (modal && in->impulse_pressed)){
+        result.command=buttons[s->focus].command;
+        if(result.command==COMMAND_NONE)fullscreen_request=true;
+    }
     return result;
 }
 static void Step(void *p,const GameState *g,const FrameContext *f,const ItemsView *v)
 {
     UiState *s=p;
-    if(g->mode==GAME_INTRO || g->mode==GAME_WON){
-        if(s->narrative_mode!=g->mode){s->narrative_seconds=0;s->narrative_mode=g->mode;}
-        if(isfinite(f->ui_seconds) && f->ui_seconds>0)s->narrative_seconds+=fminf(f->ui_seconds,.1f);
+    if(g->mode==GAME_INTRO || g->mode==GAME_WON || g->mode==GAME_LOST){
+        if(s->narrative_mode!=g->mode){s->narrative_seconds=0;s->narrative_mode=g->mode;memset(s->button_highlight,0,sizeof(s->button_highlight));}
+        if(isfinite(f->ui_seconds) && f->ui_seconds>0){
+            float dt=fminf(f->ui_seconds,.1f);
+            s->narrative_seconds+=dt;
+            for(int i=0;i<2;i++){
+                float target=s->focus==i || s->hover==i ? 1 : 0;
+                s->button_highlight[i]+=(target-s->button_highlight[i])*(1-expf(-dt*14));
+            }
+        }
         return;
     }
     if(g->mode!=GAME_PLAY && g->mode!=GAME_PORTAL && g->mode!=GAME_TRANSITION && g->mode!=GAME_BOSS)return;

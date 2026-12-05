@@ -50,7 +50,7 @@ cmake -DEXE="$PKG_DIR/morph-core-shell" -DWORK_DIR="$CLEAN/smoke" "-DLAUNCHER=$L
       -P "$ROOT/tests/smoke/run_shell_smoke.cmake"
 if [ -x "$PKG_DIR/morph-adventure" ]; then
     echo "== Jogo e áudio a partir da pasta limpa"
-    for f in assets/audio/music/menu.ogg assets/audio/music/boss_3.ogg assets/audio/sfx/beam.ogg assets/audio/sfx/collect.ogg CREDITOS.txt; do
+    for f in assets/audio/music/menu.ogg assets/audio/music/boss_3.ogg assets/audio/sfx/beam.wav assets/audio/sfx/boss_roar.wav assets/ui/official-logo.png assets/audio/sfx/collect.ogg CREDITOS.txt; do
         [ -f "$PKG_DIR/$f" ] || { echo "ERRO: pacote sem $f" >&2; exit 1; }
     done
     LOG="$CLEAN/jogo.log"

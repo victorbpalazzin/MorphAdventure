@@ -130,24 +130,66 @@ static void DrawDiagnostic(const Game *g, GameInput input)
     if (input.pointer_inside) DrawCircleLines((int)input.pointer.x, (int)input.pointer.y, 8, gold);
 }
 
+/* raylib 5.5 keeps the previous window geometry on the current monitor. */
+static bool Fullscreen(void)
+{
+    return IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
+}
+
+static const char *DisplaySettingsPath(void)
+{
+    return TextFormat("%smorph-display.cfg", GetApplicationDirectory());
+}
+
+static bool StartFullscreen(void)
+{
+    FILE *file = fopen(DisplaySettingsPath(), "rb");
+    int saved = file ? fgetc(file) : EOF;
+    if (file) fclose(file);
+    if (saved == '0' || saved == '1') return saved == '1';
+#ifdef _WIN32
+    return true;
+#else
+    return false;
+#endif
+}
+
+static void ToggleDisplay(void)
+{
+    bool before = Fullscreen();
+    ToggleBorderlessWindowed();
+    if (Fullscreen() == before) return;
+    FILE *file = fopen(DisplaySettingsPath(), "wb");
+    if (file) {
+        fputc(Fullscreen() ? '1' : '0', file);
+        fclose(file);
+    }
+}
+
 int main(int argc, char **argv)
 {
     int smoke_frames = 0, frame = 0;
     const char *capture = NULL;
+    bool windowed = false;
+    bool force_fullscreen = false;
     bool gamepad_test = false;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--smoke-frames") == 0 && i + 1 < argc) smoke_frames = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--windowed") == 0) windowed = true;
+        else if (strcmp(argv[i], "--fullscreen") == 0) force_fullscreen = true;
         else if (strcmp(argv[i], "--capture") == 0 && i + 1 < argc) capture = argv[++i];
         else if (strcmp(argv[i], "--gamepad-test") == 0) gamepad_test = true;
     }
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
-    InitWindow(1100, 700, "Morph Adventure - base C/raylib (pessoa 1)");
+    InitWindow(MORPH_WIDTH, MORPH_HEIGHT, "Morph Adventure - base C/raylib (pessoa 1)");
 #ifdef MORPH_MODULES_LINKED
     SetWindowTitle(GameEducationalBuild() ? "Morph Adventure - Modo Educativo" : "Morph Adventure");
 #endif
     if (!IsWindowReady()) return 1;
     SetWindowMinSize(480, 270);
     SetExitKey(KEY_NULL);
+    if (!windowed && (force_fullscreen || (smoke_frames <= 0 && StartFullscreen())))
+        ToggleBorderlessWindowed();
     SetTargetFPS(60);
     if (gamepad_test) {
         if (PadSupported()) GamepadTest();
@@ -158,6 +200,7 @@ int main(int argc, char **argv)
     RenderTexture2D target = LoadRenderTexture(MORPH_WIDTH, MORPH_HEIGHT);
     if (!IsRenderTextureValid(target)) { CloseWindow(); return 1; }
     SetTextureFilter(target.texture, TEXTURE_FILTER_BILINEAR);
+    RenderTexture2D previous_scene = {0};
     GameModules modules = {0};
     modules.contract_version = MORPH_CONTRACT_VERSION;
 #ifdef MORPH_MODULES_LINKED
@@ -166,13 +209,26 @@ int main(int argc, char **argv)
     ItemsSetSeed(session_seed);
     GameSetQuizSeed(session_seed ^ 0x9e3779b9u);
     modules = MorphCreateModules();
+    UiLoadArtwork();
+    UiSetFullscreen(Fullscreen());
     AudioInit(NULL); /* sem dispositivo ou arquivos: segue em silêncio, com aviso no log */
 #endif
     Game game;
     bool initialized = GameInit(&game, &modules);
     bool previous_touch = false;
+    float scene_fade = 0;
     PadState pad_state; PadReset(&pad_state);
     while (!WindowShouldClose() && !IsKeyPressed(KEY_ESCAPE)) {
+        bool alt_enter = IsKeyPressed(KEY_ENTER) && (IsKeyDown(KEY_LEFT_ALT) || IsKeyDown(KEY_RIGHT_ALT));
+        if (alt_enter || IsKeyPressed(KEY_F11)) ToggleDisplay();
+        if (Fullscreen()) {
+            bool topmost = IsWindowFocused() && !IsWindowMinimized();
+            if (topmost && !IsWindowState(FLAG_WINDOW_TOPMOST)) SetWindowState(FLAG_WINDOW_TOPMOST);
+            if (!topmost && IsWindowState(FLAG_WINDOW_TOPMOST)) ClearWindowState(FLAG_WINDOW_TOPMOST);
+        }
+#ifdef MORPH_MODULES_LINKED
+        UiSetFullscreen(Fullscreen());
+#endif
         GameViewport viewport = ViewportFit(GetScreenWidth(), GetScreenHeight());
         GameInput input = {0};
         input.focused = IsWindowFocused() && !IsWindowMinimized();
@@ -195,9 +251,8 @@ int main(int argc, char **argv)
         }
 #ifdef MORPH_MODULES_LINKED
         if (IsKeyPressed(KEY_TAB)) UiQueueNavigation(IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT) ? -1 : 1, false);
-        if (IsKeyPressed(KEY_ENTER)) UiQueueNavigation(0, true);
+        if (!alt_enter && IsKeyPressed(KEY_ENTER)) UiQueueNavigation(0, true);
 #endif
-        if (game.state.mode == GAME_INTRO && input.impulse_pressed) input.command = COMMAND_START;
 #ifdef MORPH_MODULES_LINKED
         /* Versão educativa: o controle entra no mesmo fluxo do teclado/mouse.
          * No arcade nada aqui é executado (nem leitura, nem textos de ajuda). */
@@ -215,8 +270,25 @@ int main(int argc, char **argv)
         input.pointer_inside = ViewportToLogical(viewport, (GameVec2){point.x, point.y}, &input.pointer);
         input.pointer_pressed = touch ? !previous_touch : IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
         previous_touch = touch;
+        GameMode previous_mode = game.state.mode;
         GameAdvance(&game, (double)GetFrameTime(), input);
+        if (game.state.mode == GAME_PLAY && (previous_mode == GAME_INTRO ||
+            previous_mode == GAME_LOST || previous_mode == GAME_WON)) {
+            if (!IsRenderTextureValid(previous_scene))
+                previous_scene = LoadRenderTexture(MORPH_WIDTH, MORPH_HEIGHT);
+            if (IsRenderTextureValid(previous_scene)) {
+                BeginTextureMode(previous_scene);
+                ClearBackground(BLACK);
+                DrawTextureRec(target.texture, (Rectangle){0,0,MORPH_WIDTH,-MORPH_HEIGHT}, (Vector2){0}, WHITE);
+                EndTextureMode();
+                scene_fade = .32f;
+            }
+        }
 #ifdef MORPH_MODULES_LINKED
+        if (UiTakeFullscreenRequest()) {
+            ToggleDisplay();
+            UiSetFullscreen(Fullscreen());
+        }
         AudioInput(&game);
         AudioFrame(&game.state, game.state.mode == GAME_QUIZ ? UiInspect().quiz_focus : UiInspect().focus, (double)GetFrameTime());
 #endif
@@ -224,7 +296,14 @@ int main(int argc, char **argv)
         ClearBackground((Color){12, 23, 37, 255});
         if (!game.ready || game.state.mode == GAME_ERROR) DrawDiagnostic(&game, input);
         else GameDraw(&game);
+        if (scene_fade > 0) {
+            float remaining = scene_fade/.32f;
+            DrawTextureRec(previous_scene.texture, (Rectangle){0,0,MORPH_WIDTH,-MORPH_HEIGHT},
+                (Vector2){0}, Fade(WHITE,remaining*remaining));
+            scene_fade -= GetFrameTime();
+        }
         EndTextureMode();
+        viewport = ViewportFit(GetScreenWidth(), GetScreenHeight());
         BeginDrawing();
         ClearBackground(BLACK);
         if (viewport.scale > 0) DrawTexturePro(target.texture,
@@ -243,7 +322,9 @@ int main(int argc, char **argv)
     GameShutdown(&game);
 #ifdef MORPH_MODULES_LINKED
     AudioShutdown();
+    UiUnloadArtwork();
 #endif
+    if (IsRenderTextureValid(previous_scene)) UnloadRenderTexture(previous_scene);
     UnloadRenderTexture(target);
     CloseWindow();
     return initialized ? 0 : 1;

@@ -12,6 +12,10 @@ UiApi UiModuleCreate(void);
  * Queue once per rendered frame BEFORE GameAdvance. No raylib input in UI. */
 void UiQueueNavigation(int direction,bool activate);
 UiSnapshot UiInspect(void);
+void UiLoadArtwork(void);
+void UiUnloadArtwork(void);
+void UiSetFullscreen(bool enabled);
+bool UiTakeFullscreenRequest(void);
 /* Textos de ajuda: com controle conectado mostram X/Quadrado/OPTIONS/Círculo;
  * sem controle, os textos originais de teclado/mouse. Só afeta o desenho. */
 void UiSetGamepadHints(bool gamepad);
