@@ -85,10 +85,10 @@ static void DrawOpeningPrompt(float alpha)
     }
 }
 
-static void Opening(const UiState *s,const GameState *g)
+static void Opening(const UiState *s)
 {
-    UiNarrativeDraw(s,g);
     float progress=s->opening==UI_MENU?1:fminf(1,s->opening_seconds/UI_REVEAL_SECONDS);
+    UiOpeningScene(s->narrative_seconds,progress*progress*(3-2*progress));
     float prompt=fmaxf(0,1-progress/.48f);
     float buttons=fmaxf(0,(progress-.50f)/.50f);
     // The prompt clears before the buttons reach their final positions.
@@ -102,15 +102,27 @@ static void Opening(const UiState *s,const GameState *g)
             Fade(GetColor(0x10091fff),.78f*buttons));
         UiButton options[2];unsigned count=UiButtons(GAME_INTRO,options);
         for(unsigned i=0;i<count;i++){
-            options[i].rect.y+=6*(1-buttons);
+            float active=s->button_highlight[i]*buttons;
+            options[i].rect.y+=8*(1-buttons)-1.5f*active;
+            GameRect r=options[i].rect;
+            float sweep=fmodf(s->narrative_seconds*.52f+i*.28f,1);
+            float x=r.x+16+(r.width-32)*sweep;
+            if(active>.02f){
+                DrawCircleGradient((int)x,(int)(r.y+2),28,Fade(GetColor(0xdb8cffff),.27f*active),BLANK);
+            }
             Button(options[i],s->button_highlight[i],buttons);
+            float half_width=14*sinf(sweep*3.14159f);
+            if(active>.02f){
+                DrawLineEx((Vector2){x-half_width,r.y+1},(Vector2){x+half_width,r.y+1},1.4f,
+                    Fade(GetColor(0xffe6bbff),.58f*active*sinf(sweep*3.14159f)));
+            }
         }
     }
 }
 void UiDraw(const UiState *s,const GameState *g,const ItemsView *v)
 {
     if(g->mode==GAME_INTRO){
-        Opening(s,g);
+        Opening(s);
         PresentationFade(s->narrative_seconds);
         return;
     }

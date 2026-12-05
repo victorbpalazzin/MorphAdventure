@@ -13,6 +13,7 @@
 #include "effects/effects.h"
 #include "morph_check.h"
 #include <string.h>
+#include <stdlib.h>
 #include <math.h>
 static Game game;
 GameModules MorphCreateModules(void);
@@ -58,6 +59,21 @@ static void Validate(void)
     for(int i=0;i<25;i++)Tick();
     MORPH_CHECK(game.state.mode==GAME_INTRO && memcmp(&intro,&game.state,sizeof(intro))==0);
     Capture("01-menu");
+    Image still=LoadImageFromTexture(canvas.texture);
+    MORPH_CHECK(IsImageValid(still));
+    ImageFlipVertical(&still);
+    for(int i=0;i<50;i++)Tick();
+    Capture("01-menu-animado");
+    Image moved=LoadImageFromTexture(canvas.texture);
+    MORPH_CHECK(IsImageValid(moved));
+    ImageFlipVertical(&moved);
+    unsigned changed=0;
+    for(int y=44;y<246;y+=4)for(int x=236;x<724;x+=4){
+        Color a=GetImageColor(still,x,y),b=GetImageColor(moved,x,y);
+        if(abs(a.r-b.r)+abs(a.g-b.g)+abs(a.b-b.b)>30)changed++;
+    }
+    MORPH_CHECK(changed>60 && memcmp(&intro,&game.state,sizeof(intro))==0);
+    UnloadImage(still);UnloadImage(moved);
 #ifdef _WIN32
     Vector2 position=GetWindowPosition();
     ToggleBorderlessWindowed();
@@ -228,12 +244,23 @@ static void ValidateFlight(void)
 int main(int argc,char **argv)
 {
     bool capture=argc==3 && strcmp(argv[1],"--capture")==0;
-    if(capture){directory=argv[2];}SetConfigFlags(FLAG_WINDOW_RESIZABLE|(capture?FLAG_WINDOW_HIDDEN:0));
+    bool motion_preview=argc==3 && strcmp(argv[1],"--motion-preview")==0;
+    if(capture||motion_preview)directory=argv[2];
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE|((capture||motion_preview)?FLAG_WINDOW_HIDDEN:0));
     InitWindow(960,540,"Morph Adventure - laboratorio de integracao");MORPH_CHECK(IsWindowReady());SetExitKey(KEY_NULL);SetWindowMinSize(480,270);
     UiLoadArtwork();
     canvas=LoadRenderTexture(960,540);MORPH_CHECK(IsRenderTextureValid(canvas));SetTextureFilter(canvas.texture,TEXTURE_FILTER_BILINEAR);
     GameModules modules=MorphCreateModules();MORPH_CHECK(GameInit(&game,&modules) && game.ready);
-    if(capture){Validate();ValidateFlight();}else{
+    if(motion_preview){
+        // The preview renders the same scene and reveal command used by the game.
+        for(int i=0;i<46;i++)Tick();
+        for(int frame=0;frame<90;frame++){
+            if(frame==31)UiQueueNavigation(0,true);
+            Tick();Tick();
+            char name[32];snprintf(name,sizeof(name),"frame-%03d",frame);Capture(name);
+        }
+        MORPH_CHECK(game.state.mode==GAME_INTRO);
+    }else if(capture){Validate();ValidateFlight();}else{
         SetTargetFPS(60);
         while(!WindowShouldClose() && !IsKeyPressed(KEY_ESCAPE)){
             GameInput input={0};input.focused=IsWindowFocused() && !IsWindowMinimized();
