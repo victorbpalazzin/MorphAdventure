@@ -8,6 +8,7 @@ Como abrir
     logo oficial, as musicas e os efeitos sonoros.
 
 Controles
+    Na abertura: Espaco, W, X do DualShock 4 ou Enter revela o menu.
     Espaco / Seta para cima / W ou clique: voar
     J: megarraio na batalha final
     P: pausar e continuar

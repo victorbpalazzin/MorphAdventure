@@ -191,7 +191,10 @@ int main(int argc, char **argv)
         if (IsKeyPressed(KEY_P)) input.command = COMMAND_TOGGLE_PAUSE;
 #ifdef MORPH_MODULES_LINKED
         if (IsKeyPressed(KEY_TAB)) UiQueueNavigation(IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT) ? -1 : 1, false);
-        if (!alt_enter && IsKeyPressed(KEY_ENTER)) UiQueueNavigation(0, true);
+        const bool confirm = !alt_enter && IsKeyPressed(KEY_ENTER);
+        const bool opening_key = game.state.mode == GAME_INTRO &&
+            (IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_W));
+        if (confirm || opening_key) UiQueueNavigation(0, true);
 #endif
 #ifdef MORPH_MODULES_LINKED
         if (PadSupported()) {
@@ -242,7 +245,7 @@ int main(int argc, char **argv)
         EndTextureMode();
         viewport = ViewportFit(GetScreenWidth(), GetScreenHeight());
         BeginDrawing();
-        ClearBackground(BLACK);
+        ClearBackground(game.ready && game.state.mode==GAME_INTRO?GetColor(0x160e32ff):BLACK);
         if (viewport.scale > 0) DrawTexturePro(target.texture,
             (Rectangle){0, 0, MORPH_WIDTH, -MORPH_HEIGHT},
             (Rectangle){viewport.x, viewport.y, viewport.width, viewport.height},

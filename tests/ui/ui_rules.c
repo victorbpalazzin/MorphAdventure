@@ -8,10 +8,22 @@ static void CheckInput(void)
 {
     UiApi api=UiModuleCreate();MORPH_CHECK(api.life.init(api.life.context));
     GameState g={.mode=GAME_INTRO};api.life.reset_world(api.life.context,&g,NULL);
-    GameInput in={.focused=true,.pointer_pressed=true,.pointer_inside=true,.pointer={765,460}};
+    GameInput in={.focused=true,.pointer_pressed=true,.pointer_inside=true,.pointer={354,512}};
     GameState before=g;UiDecision d=api.input(api.life.context,&g,&in);
+    UiState *ui=api.life.context;
+    MORPH_CHECK(d.command==COMMAND_NONE && d.consumes_pointer && ui->opening==UI_SPLASH);
+    in.pointer_pressed=false;in.impulse_pressed=true;
+    UiQueueNavigation(0,true); /* same activation edge fed by keyboard or by the pad */
+    d=api.input(ui,&g,&in);
+    MORPH_CHECK(d.command==COMMAND_NONE && ui->opening==UI_REVEAL && ui->focus==0);
+    MORPH_CHECK(api.input(ui,&g,&in).command==COMMAND_NONE);
+    ItemsView empty={0};FrameContext frame={.ui_seconds=1.0f/60};
+    for(int i=0;i<24;i++)api.step(ui,&g,&frame,&empty);
+    MORPH_CHECK(ui->opening==UI_MENU && api.input(ui,&g,&(GameInput){.focused=true}).command==COMMAND_NONE);
+    in.impulse_pressed=false;in.pointer_pressed=true;
+    d=api.input(ui,&g,&in);
     MORPH_CHECK(d.command==COMMAND_START && d.consumes_pointer && memcmp(&g,&before,sizeof(g))==0);
-    in.pointer=(GameVec2){765,504};
+    in.pointer=(GameVec2){606,512};
     d=api.input(api.life.context,&g,&in);
     MORPH_CHECK(d.command==COMMAND_NONE && d.consumes_pointer && UiTakeFullscreenRequest());
     MORPH_CHECK(!UiTakeFullscreenRequest());

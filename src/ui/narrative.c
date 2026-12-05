@@ -109,22 +109,25 @@ void UiNarrativeDraw(const UiState *s,const GameState *g)
 {
     float t=s->narrative_seconds;
     if(g->mode==GAME_INTRO){
-        DrawRectangleGradientV(0,0,MORPH_WIDTH,MORPH_HEIGHT,C(0x21154aff),C(0x120b24ff));
-        UiSpectralBackdrop(t);
+        DrawRectangle(0,0,MORPH_WIDTH,MORPH_HEIGHT,C(0x1d1444ff));
         if(IsTextureValid(official_logo)){
-            float scale=fminf(580.0f/official_logo.width,488.0f/official_logo.height);
+            float scale=fminf((float)MORPH_WIDTH/official_logo.width,
+                (float)MORPH_HEIGHT/official_logo.height);
             float width=official_logo.width*scale,height=official_logo.height*scale;
-            DrawTexturePro(official_logo,(Rectangle){0,0,official_logo.width,official_logo.height},
-                (Rectangle){(580-width)*.5f,(540-height)*.5f,width,height},(Vector2){0},0,WHITE);
+            float x=(MORPH_WIDTH-width)*.5f,y=(MORPH_HEIGHT-height)*.5f;
+            Rectangle source={0,0,official_logo.width,official_logo.height};
+            /* Extend only the two original edge columns into the side margins. */
+            if(x>0){
+                DrawTexturePro(official_logo,(Rectangle){0,0,1,source.height},
+                    (Rectangle){0,y,x,height},(Vector2){0},0,WHITE);
+                DrawTexturePro(official_logo,(Rectangle){source.width-1,0,1,source.height},
+                    (Rectangle){x+width,y,x,height},(Vector2){0},0,WHITE);
+                Color shade=Fade(C(0x0d0822ff),.34f);
+                DrawRectangleGradientH(0,0,(int)x,MORPH_HEIGHT,shade,BLANK);
+                DrawRectangleGradientH((int)(x+width),0,(int)ceilf(x),MORPH_HEIGHT,BLANK,shade);
+            }
+            DrawTexturePro(official_logo,source,(Rectangle){x,y,width,height},(Vector2){0},0,WHITE);
         }
-        DrawRectangleRounded((Rectangle){594,53,342,484},.08f,16,C(0x231638ec));
-        DrawRectangleRoundedLinesEx((Rectangle){594,53,342,484},.08f,16,1,C(0x805eb56a));
-        Text("ARCADE",611,77,15,C(0xd8b6ffff));
-        Text("Os mundos em perigo",611,109,26,C(0xffdeb3ff));
-        DrawLine(611,152,919,152,C(0x8d65b979));
-        Paragraph("Atravesse os seis mundos, reúna suas energias e enfrente Grootspectro para restaurar o equilíbrio.",179,19,C(0xf0e5faff));
-        Text("Espaço / cima / W: voar",611,337,17,C(0xf0e5faff));
-        Text("J: megarraio   /   F11: tela cheia",611,364,16,C(0xcab4e7ff));
         return;
     }
     Celebrate(t);

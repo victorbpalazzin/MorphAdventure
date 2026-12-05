@@ -17,20 +17,20 @@ static void Heart(int x,int y,bool alive)
     DrawCircle(x-5,y-3,6,c);DrawCircle(x+5,y-3,6,c);
     DrawTriangle((Vector2){x-11,y-2},(Vector2){x,y+12},(Vector2){x+11,y-2},c);
 }
-static void Button(UiButton b,float highlight)
+static void Button(UiButton b,float highlight,float alpha)
 {
     Rectangle r={b.rect.x,b.rect.y,b.rect.width,b.rect.height};
     bool primary=b.command!=COMMAND_RESTART && b.command!=COMMAND_NONE;
     Color fill=GetColor(primary?0x7049a5ff:0x291f47ff);
     fill=ColorLerp(fill,GetColor(primary?0x9164c1ff:0x4d376eff),highlight);
-    DrawRectangleRounded(r,.24f,12,fill);
-    DrawRectangleRoundedLinesEx(r,.24f,12,1+highlight,ColorLerp(GetColor(0x886bb0ff),gold,highlight));
+    DrawRectangleRounded(r,.24f,12,Fade(fill,alpha));
+    DrawRectangleRoundedLinesEx(r,.24f,12,1+highlight,Fade(ColorLerp(GetColor(0x886bb0ff),gold,highlight),alpha));
     if(highlight>.02f){
         Rectangle rim={r.x-4,r.y-4,r.width+8,r.height+8};
-        DrawRectangleRoundedLinesEx(rim,.24f,12,1,Fade(GetColor(0xbb95ffff),.45f*highlight));
+        DrawRectangleRoundedLinesEx(rim,.24f,12,1,Fade(GetColor(0xbb95ffff),.45f*highlight*alpha));
     }
     int size=primary?22:17;
-    DrawText(b.label,(int)(r.x+(r.width-MeasureText(b.label,size))/2),(int)(r.y+(r.height-size)/2),size,ink);
+    DrawText(b.label,(int)(r.x+(r.width-MeasureText(b.label,size))/2),(int)(r.y+(r.height-size)/2),size,Fade(ink,alpha));
 }
 static void PresentationFade(float seconds)
 {
@@ -66,11 +66,57 @@ static void AudioPanel(const UiAudioView *a)
         DrawText(text,692,(int)y+5,16,a->muted?Fade(ink,.5f):ink);
     }
 }
+static void DrawOpeningPrompt(float alpha)
+{
+    const char *before="PRESSIONE ESPAÇO, W OU";
+    const char *after="PARA CONTINUAR";
+    const int size=18, y=504;
+    int left=MeasureText(before,size),right=MeasureText(after,size);
+    int x=(MORPH_WIDTH-left-right-36)/2;
+    int cross=x+left+18;
+    Color light=GetColor(0xffede1ff);
+    for(int shadow=2;shadow>=0;shadow--){
+        Color color=shadow==2?Fade(GetColor(0xa95bf1ff),.35f*alpha):
+            shadow==1?Fade(GetColor(0x0d0822ff),alpha):Fade(light,alpha);
+        DrawText(before,x,y+shadow,size,color);
+        DrawText(after,x+left+36,y+shadow,size,color);
+        DrawLineEx((Vector2){cross-5,y+4+shadow},(Vector2){cross+5,y+14+shadow},2.4f,color);
+        DrawLineEx((Vector2){cross+5,y+4+shadow},(Vector2){cross-5,y+14+shadow},2.4f,color);
+    }
+}
+
+static void Opening(const UiState *s,const GameState *g)
+{
+    UiNarrativeDraw(s,g);
+    float progress=s->opening==UI_MENU?1:fminf(1,s->opening_seconds/UI_REVEAL_SECONDS);
+    float prompt=fmaxf(0,1-progress/.48f);
+    float buttons=fmaxf(0,(progress-.50f)/.50f);
+    // The prompt clears before the buttons reach their final positions.
+    if(prompt>0){
+        float pulse=.86f+.14f*sinf(s->narrative_seconds*2.6f);
+        DrawOpeningPrompt(prompt*pulse);
+    }
+    if(buttons>0){
+        buttons=buttons*buttons*(3-2*buttons);
+        DrawRectangleGradientV(0,462,MORPH_WIDTH,78,BLANK,
+            Fade(GetColor(0x10091fff),.78f*buttons));
+        UiButton options[2];unsigned count=UiButtons(GAME_INTRO,options);
+        for(unsigned i=0;i<count;i++){
+            options[i].rect.y+=6*(1-buttons);
+            Button(options[i],s->button_highlight[i],buttons);
+        }
+    }
+}
 void UiDraw(const UiState *s,const GameState *g,const ItemsView *v)
 {
-    if(g->mode==GAME_INTRO || g->mode==GAME_WON){
+    if(g->mode==GAME_INTRO){
+        Opening(s,g);
+        PresentationFade(s->narrative_seconds);
+        return;
+    }
+    if(g->mode==GAME_WON){
         UiNarrativeDraw(s,g);UiButton buttons[2];unsigned count=UiButtons(g->mode,buttons);
-        for(unsigned i=0;i<count;i++)Button(buttons[i],s->button_highlight[i]);
+        for(unsigned i=0;i<count;i++)Button(buttons[i],s->button_highlight[i],1);
         PresentationFade(s->narrative_seconds);
         return;
     }
@@ -84,7 +130,7 @@ void UiDraw(const UiState *s,const GameState *g,const ItemsView *v)
         char score[96];snprintf(score,sizeof(score),"Pontuação final  %" PRIu64,g->score);
         Center(score,281,22,GetColor(0xdab9ffff));
         UiButton buttons[2];unsigned count=UiButtons(g->mode,buttons);
-        for(unsigned i=0;i<count;i++)Button(buttons[i],s->button_highlight[i]);
+        for(unsigned i=0;i<count;i++)Button(buttons[i],s->button_highlight[i],1);
         PresentationFade(s->narrative_seconds);
         return;
     }
@@ -151,7 +197,7 @@ void UiDraw(const UiState *s,const GameState *g,const ItemsView *v)
         }
     }
     UiButton b[2];unsigned n=UiButtons(g->mode,b);
-    for(unsigned i=0;i<n;i++)Button(b[i],s->focus==(int)i && modal);
+    for(unsigned i=0;i<n;i++)Button(b[i],s->focus==(int)i && modal,1);
     if(modal)Center(g->mode==GAME_PAUSED && UiGetAudioView().available?"Espaco ativa  |  P continua  |  1-3 e setas: volume  |  M: mudo":
         "Espaco ativa a opcao em foco  |  P pausa durante a partida",497,16,ink);
     if(UiGetAudioView().muted && (g->mode==GAME_PLAY||g->mode==GAME_PORTAL||g->mode==GAME_TRANSITION||g->mode==GAME_BOSS))

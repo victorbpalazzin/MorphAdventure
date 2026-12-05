@@ -51,8 +51,31 @@ static void Validate(void)
     GameState intro=game.state;
     for(int i=0;i<90;i++)Tick();
     MORPH_CHECK(memcmp(&intro,&game.state,sizeof(intro))==0);
-    Capture("01-inicio");
-    GameInput start={.focused=true,.pointer_inside=true,.pointer_pressed=true,.pointer={765,460}};
+    Capture("01-abertura");
+    UiQueueNavigation(0,true);Tick();MORPH_CHECK(game.state.mode==GAME_INTRO);
+    for(int i=0;i<10;i++)Tick();
+    Capture("01-transicao-menu");
+    for(int i=0;i<25;i++)Tick();
+    MORPH_CHECK(game.state.mode==GAME_INTRO && memcmp(&intro,&game.state,sizeof(intro))==0);
+    Capture("01-menu");
+#ifdef _WIN32
+    Vector2 position=GetWindowPosition();
+    ToggleBorderlessWindowed();
+    MORPH_CHECK(IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE));
+    for(int i=0;i<4;i++)Present();
+    int monitor=GetCurrentMonitor();
+    MORPH_CHECK(GetScreenWidth()==GetMonitorWidth(monitor) && GetScreenHeight()==GetMonitorHeight(monitor));
+    GameViewport full=ViewportFit(GetScreenWidth(),GetScreenHeight());
+    GameVec2 pointer;
+    MORPH_CHECK(ViewportToLogical(full,(GameVec2){full.x+354*full.scale,full.y+512*full.scale},&pointer));
+    MORPH_CHECK_NEAR(pointer.x,354,.001); MORPH_CHECK_NEAR(pointer.y,512,.001);
+    ToggleBorderlessWindowed();
+    MORPH_CHECK(!IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE));
+    for(int i=0;i<4;i++)Present();
+    MORPH_CHECK(GetScreenWidth()==960 && GetScreenHeight()==540);
+    MORPH_CHECK_NEAR(GetWindowPosition().x,position.x,1); MORPH_CHECK_NEAR(GetWindowPosition().y,position.y,1);
+#endif
+    GameInput start={.focused=true,.pointer_inside=true,.pointer_pressed=true,.pointer={354,512}};
     GameAdvance(&game,MORPH_STEP_SECONDS,start);MORPH_CHECK(game.state.mode==GAME_PLAY);
     SetEnergy(2);
     ItemsState *items=game.modules.items.life.context;items->boost_count=2;
@@ -218,7 +241,8 @@ int main(int argc,char **argv)
             input.attack_pressed=IsKeyPressed(KEY_J);
             if(IsKeyPressed(KEY_P))input.command=COMMAND_TOGGLE_PAUSE;
             if(IsKeyPressed(KEY_TAB))UiQueueNavigation(IsKeyDown(KEY_LEFT_SHIFT)?-1:1,false);
-            if(IsKeyPressed(KEY_ENTER))UiQueueNavigation(0,true);
+            if(IsKeyPressed(KEY_ENTER) || (game.state.mode==GAME_INTRO &&
+                (IsKeyPressed(KEY_SPACE)||IsKeyPressed(KEY_W))))UiQueueNavigation(0,true);
             Vector2 mouse=GetMousePosition();GameViewport v=ViewportFit(GetScreenWidth(),GetScreenHeight());
             input.pointer_inside=ViewportToLogical(v,(GameVec2){mouse.x,mouse.y},&input.pointer);input.pointer_pressed=IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
             GameAdvance(&game,GetFrameTime(),input);Present();

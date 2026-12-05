@@ -44,7 +44,7 @@ cauda) e com variações. Efeitos frequentes são mais baixos.
 | Boosts | escudo (domo de energia), escudo rompido (estilhaço), ímã, slow motion ("fita parando"), x2, intangível (sopro fantasmagórico) |
 | Portais | portal se abrindo (vórtice que acompanha a animação), travessia, troca de mundo sob o escurecimento |
 | Perigos | aviso discreto quando um perigo surge; lançamento próprio de cada tipo (redemoinho, água-viva, cipó, estilhaço de gelo, rocha, bola de fogo); aviso de evento ambiental; evento ambiental de cada mundo (rajada, corrente, folhas, nevasca, areia, erupção) |
-| Grootspectro | aparição, aviso e projétil espectral, **rugido** a cada cinco segundos de combate ativo, energia de combate em notas ascendentes, bateria pronta, **megarraio** (vento e sinos cristalinos, impacto separado aos 0,58 s, corpo e dissipação até 1,42 s), troca de fase e derrota do chefe |
+| Grootspectro | aparição, aviso e projétil espectral, **rugido** vocal com formantes móveis e reflexos de caverna a cada cinco segundos de combate ativo, energia de combate em notas ascendentes, bateria pronta, **megarraio** (fluxo harmônico contínuo, impacto luminoso separado aos 0,58 s e dissipação até 1,42 s), troca de fase e derrota do chefe |
 | Interface | navegação, confirmação, voltar, pausa, retomar, início da aventura (motivo em sinos), ajuste de volume |
 
 Formatos: efeitos curtos em WAV 16 bits/44,1 kHz (carregamento imediato); efeitos com
