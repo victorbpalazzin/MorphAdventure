@@ -57,7 +57,8 @@ def beam(binary, source):
     t = timeline(BEAM_DURATION)
     overlap = .026
     split = round((RELEASE - overlap) * SR)
-    prep = timed(binary, select(source, .88, 1.165), RELEASE)
+    # Stretch past the join so the tempo filter's final window stays out of the crossfade.
+    prep = timed(binary, select(source, .88, 1.19), RELEASE+.065)[:round(RELEASE*SR)]
     flight = timed(binary, select(source, 1.144, 2.385), (t.size - split) / SR)
     age = np.arange(flight.size) / SR
     signal = np.zeros(t.size)

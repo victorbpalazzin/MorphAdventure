@@ -97,7 +97,7 @@
     "beam": {
       "channels": 1,
       "file": "beam.wav",
-      "rms_dbfs": -22.43,
+      "rms_dbfs": -22.34,
       "sample_peak_dbfs": -4.5,
       "seconds": 1.416667,
       "source": "Raio de energia .m4a.mp4",
