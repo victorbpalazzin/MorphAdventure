@@ -28,6 +28,7 @@ void UiQuizDraw(const UiState *state,const GameState *game);
 typedef struct UiAudioRects { GameRect panel,minus[3],plus[3],bar[3],mute; } UiAudioRects;
 UiAudioRects UiAudioLayout(void);
 void UiSpectralBackdrop(float seconds);
+void UiOpeningScene(float seconds,float reveal);
 void UiNarrativeDraw(const UiState *state,const GameState *game);
 void UiDraw(const UiState *state,const GameState *game,const ItemsView *items);
 #endif

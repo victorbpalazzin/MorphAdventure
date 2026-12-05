@@ -9,19 +9,108 @@
 #include <string.h>
 #include <inttypes.h>
 static Texture2D official_logo;
+static Shader opening_shader;
+static int opening_time_location=-1, opening_reveal_location=-1;
+
+static const char *ArtworkPath(const char *name)
+{
+    const char *path=TextFormat("%sassets/ui/%s",GetApplicationDirectory(),name);
+    return FileExists(path)?path:TextFormat("assets/ui/%s",name);
+}
+
 void UiLoadArtwork(void)
 {
-    const char *path=TextFormat("%sassets/ui/official-logo.png",GetApplicationDirectory());
-    if(!FileExists(path))path="assets/ui/official-logo.png";
-    official_logo=LoadTexture(path);
-    if(IsTextureValid(official_logo))SetTextureFilter(official_logo,TEXTURE_FILTER_BILINEAR);
+    official_logo=LoadTexture(ArtworkPath("official-logo.png"));
+    if(IsTextureValid(official_logo)){
+        SetTextureFilter(official_logo,TEXTURE_FILTER_BILINEAR);
+        SetTextureWrap(official_logo,TEXTURE_WRAP_CLAMP);
+    }
+    const char *path=ArtworkPath("opening.fs");
+    if(FileExists(path))opening_shader=LoadShader(NULL,path);
+    if(IsShaderValid(opening_shader)){
+        opening_time_location=GetShaderLocation(opening_shader,"sceneSeconds");
+        opening_reveal_location=GetShaderLocation(opening_shader,"menuReveal");
+    }
 }
+
 void UiUnloadArtwork(void)
 {
     if(IsTextureValid(official_logo))UnloadTexture(official_logo);
+    if(IsShaderValid(opening_shader))UnloadShader(opening_shader);
     official_logo=(Texture2D){0};
+    opening_shader=(Shader){0};
+    opening_time_location=opening_reveal_location=-1;
 }
+
 static Color C(unsigned hex){return GetColor(hex);}
+
+static void OpeningArtwork(float t,float reveal)
+{
+    DrawRectangle(0,0,MORPH_WIDTH,MORPH_HEIGHT,C(0x1d1444ff));
+    if(!IsTextureValid(official_logo))return;
+    float scale=fminf((float)MORPH_WIDTH/official_logo.width,(float)MORPH_HEIGHT/official_logo.height);
+    float width=official_logo.width*scale,height=official_logo.height*scale;
+    float x=(MORPH_WIDTH-width)*.5f,y=(MORPH_HEIGHT-height)*.5f;
+    Rectangle source={0,0,official_logo.width,official_logo.height};
+    if(opening_time_location>=0 && opening_reveal_location>=0){
+        // UVs outside the source extend its edge colors under the moving mist.
+        Rectangle extended={-x/scale,-y/scale,MORPH_WIDTH/scale,MORPH_HEIGHT/scale};
+        SetShaderValue(opening_shader,opening_time_location,&t,SHADER_UNIFORM_FLOAT);
+        SetShaderValue(opening_shader,opening_reveal_location,&reveal,SHADER_UNIFORM_FLOAT);
+        BeginShaderMode(opening_shader);
+        DrawTexturePro(official_logo,extended,(Rectangle){0,0,MORPH_WIDTH,MORPH_HEIGHT},(Vector2){0},0,WHITE);
+        EndShaderMode();
+        return;
+    }
+    if(x>0){
+        DrawTexturePro(official_logo,(Rectangle){0,0,1,source.height},
+            (Rectangle){0,y,x,height},(Vector2){0},0,WHITE);
+        DrawTexturePro(official_logo,(Rectangle){source.width-1,0,1,source.height},
+            (Rectangle){x+width,y,x,height},(Vector2){0},0,WHITE);
+    }
+    DrawTexturePro(official_logo,source,(Rectangle){x,y,width,height},(Vector2){0},0,WHITE);
+}
+
+static void OpeningMotes(float t)
+{
+    for(int i=0;i<48;i++){
+        float depth=(i%3)*.5f;
+        float side=i%2?1.0f:-1.0f;
+        float age=fmodf(t*(.107f+depth*.085f)+i*.317f,1.0f);
+        float wave=sinf(age*6.2832f+i*1.927f);
+        float y=500-age*(430+depth*110);
+        float x=480+side*(147+(i*83%320)+wave*(20+depth*33)+age*16);
+        float alpha=sinf(age*3.14159f)*(.32f+depth*.34f);
+        alpha*=.78f+.22f*sinf(t*(2.1f+depth)+i*.74f);
+        float radius=1.0f+depth*(1.0f+i%3*.47f);
+        Color color=C(i%8==0?0xffc38dff:i%3==0?0xf797eaff:0xb28cffff);
+        DrawCircleGradient((int)x,(int)y,radius*4.4f,Fade(color,.42f*alpha),BLANK);
+        DrawCircleV((Vector2){x,y},radius,Fade(color,alpha));
+        if(i%9==0){
+            DrawLineEx((Vector2){x,y-radius*3},(Vector2){x,y+radius*3},1,Fade(color,alpha*.6f));
+            DrawLineEx((Vector2){x-radius*2.2f,y},(Vector2){x+radius*2.2f,y},1,Fade(color,alpha*.6f));
+        }
+    }
+    for(int i=0;i<11;i++){
+        // Near petals fall across the outer branches at a different speed from the motes.
+        float age=fmodf(t*(.16f+(i%4)*.024f)+i*.387f,1);
+        float side=i%2?1.0f:-1.0f;
+        float wave=sinf(age*7.1f+i*.64f);
+        float x=480+side*(225+(i*43%185)+44*wave-43*age);
+        float y=9+age*(404+(i%3)*95);
+        float spin=wave*37+t*(32+i*3);
+        float taper=sinf(age*3.14159f);
+        DrawPoly((Vector2){x,y},4,2.7f+(i%3),spin,Fade(C(0xea7fcbff),taper*.60f));
+        DrawCircleV((Vector2){x-.6f,y-.8f},1,Fade(C(0xffc1e9ff),taper*.66f));
+    }
+}
+
+void UiOpeningScene(float seconds,float reveal)
+{
+    OpeningArtwork(seconds,reveal);
+    OpeningMotes(seconds);
+}
+
 void UiSpectralBackdrop(float t)
 {
     DrawCircleGradient(136,248,286,Fade(C(0x965bcfff),.25f),BLANK);
@@ -108,28 +197,6 @@ static void Celebrate(float t)
 void UiNarrativeDraw(const UiState *s,const GameState *g)
 {
     float t=s->narrative_seconds;
-    if(g->mode==GAME_INTRO){
-        DrawRectangle(0,0,MORPH_WIDTH,MORPH_HEIGHT,C(0x1d1444ff));
-        if(IsTextureValid(official_logo)){
-            float scale=fminf((float)MORPH_WIDTH/official_logo.width,
-                (float)MORPH_HEIGHT/official_logo.height);
-            float width=official_logo.width*scale,height=official_logo.height*scale;
-            float x=(MORPH_WIDTH-width)*.5f,y=(MORPH_HEIGHT-height)*.5f;
-            Rectangle source={0,0,official_logo.width,official_logo.height};
-            /* Extend only the two original edge columns into the side margins. */
-            if(x>0){
-                DrawTexturePro(official_logo,(Rectangle){0,0,1,source.height},
-                    (Rectangle){0,y,x,height},(Vector2){0},0,WHITE);
-                DrawTexturePro(official_logo,(Rectangle){source.width-1,0,1,source.height},
-                    (Rectangle){x+width,y,x,height},(Vector2){0},0,WHITE);
-                Color shade=Fade(C(0x0d0822ff),.34f);
-                DrawRectangleGradientH(0,0,(int)x,MORPH_HEIGHT,shade,BLANK);
-                DrawRectangleGradientH((int)(x+width),0,(int)ceilf(x),MORPH_HEIGHT,BLANK,shade);
-            }
-            DrawTexturePro(official_logo,source,(Rectangle){x,y,width,height},(Vector2){0},0,WHITE);
-        }
-        return;
-    }
     Celebrate(t);
     DrawRectangleGradientV(580,0,380,540,C(0x282044ff),C(0x161429ff));
     DrawLine(580,25,580,515,C(0xaa8ec377));
