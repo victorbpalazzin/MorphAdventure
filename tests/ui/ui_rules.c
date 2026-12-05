@@ -11,6 +11,14 @@ static void CheckInput(void)
     GameInput in={.focused=true,.pointer_pressed=true,.pointer_inside=true,.pointer={765,460}};
     GameState before=g;UiDecision d=api.input(api.life.context,&g,&in);
     MORPH_CHECK(d.command==COMMAND_START && d.consumes_pointer && memcmp(&g,&before,sizeof(g))==0);
+    in.pointer=(GameVec2){765,504};
+    d=api.input(api.life.context,&g,&in);
+    MORPH_CHECK(d.command==COMMAND_NONE && d.consumes_pointer && UiTakeFullscreenRequest());
+    MORPH_CHECK(!UiTakeFullscreenRequest());
+    in.pointer_pressed=false;UiQueueNavigation(0,true);
+    d=api.input(api.life.context,&g,&in);
+    MORPH_CHECK(d.command==COMMAND_NONE && UiTakeFullscreenRequest());
+    in.pointer_pressed=true;
     g.mode=GAME_WON;in.pointer=(GameVec2){765,450};
     MORPH_CHECK(api.input(api.life.context,&g,&in).command==COMMAND_RETRY);
     in.pointer=(GameVec2){765,500};MORPH_CHECK(api.input(api.life.context,&g,&in).command==COMMAND_RESTART);

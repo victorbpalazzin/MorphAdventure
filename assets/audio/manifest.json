@@ -95,9 +95,12 @@
       "seconds": 2.09
     },
     "beam": {
-      "file": "beam.ogg",
-      "peak_db": -1.5,
-      "seconds": 2.733
+      "channels": 1,
+      "file": "beam.wav",
+      "rms_dbfs": -19.28,
+      "sample_peak_dbfs": -5,
+      "seconds": 1.416667,
+      "sr": 44100
     },
     "boost_double": {
       "file": "boost_double.ogg",
@@ -135,14 +138,25 @@
       "seconds": 5.2
     },
     "boss_hurt": {
-      "file": "boss_hurt.ogg",
-      "peak_db": -3.0,
-      "seconds": 1.838
+      "channels": 1,
+      "file": "boss_hurt.wav",
+      "rms_dbfs": -23.17,
+      "sample_peak_dbfs": -7,
+      "seconds": 0.78,
+      "sr": 44100
     },
     "boss_phase": {
       "file": "boss_phase.ogg",
       "peak_db": -2.0,
       "seconds": 2.866
+    },
+    "boss_roar": {
+      "channels": 1,
+      "file": "boss_roar.wav",
+      "rms_dbfs": -18.23,
+      "sample_peak_dbfs": -4,
+      "seconds": 2.18,
+      "sr": 44100
     },
     "boss_shot": {
       "file": "boss_shot.wav",

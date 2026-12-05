@@ -17,13 +17,26 @@ static void Heart(int x,int y,bool alive)
     DrawCircle(x-5,y-3,6,c);DrawCircle(x+5,y-3,6,c);
     DrawTriangle((Vector2){x-11,y-2},(Vector2){x,y+12},(Vector2){x+11,y-2},c);
 }
-static void Button(UiButton b,bool focus)
+static void Button(UiButton b,float highlight)
 {
     Rectangle r={b.rect.x,b.rect.y,b.rect.width,b.rect.height};
-    Color fill=b.command==COMMAND_RESTART?GetColor(0x254251ff):GetColor(0xa9e5ceff);
-    Panel(r,fill);if(focus)DrawRectangleRoundedLinesEx((Rectangle){r.x-4,r.y-4,r.width+8,r.height+8},.16f,12,2,gold);
-    int size=b.command==COMMAND_RESTART?18:22;
-    DrawText(b.label,(int)(r.x+(r.width-MeasureText(b.label,size))/2),(int)(r.y+(r.height-size)/2),size,b.command==COMMAND_RESTART?ink:GetColor(0x173443ff));
+    bool primary=b.command!=COMMAND_RESTART && b.command!=COMMAND_NONE;
+    Color fill=GetColor(primary?0x7049a5ff:0x291f47ff);
+    fill=ColorLerp(fill,GetColor(primary?0x9164c1ff:0x4d376eff),highlight);
+    DrawRectangleRounded(r,.24f,12,fill);
+    DrawRectangleRoundedLinesEx(r,.24f,12,1+highlight,ColorLerp(GetColor(0x886bb0ff),gold,highlight));
+    if(highlight>.02f){
+        Rectangle rim={r.x-4,r.y-4,r.width+8,r.height+8};
+        DrawRectangleRoundedLinesEx(rim,.24f,12,1,Fade(GetColor(0xbb95ffff),.45f*highlight));
+    }
+    int size=primary?22:17;
+    DrawText(b.label,(int)(r.x+(r.width-MeasureText(b.label,size))/2),(int)(r.y+(r.height-size)/2),size,ink);
+}
+static void PresentationFade(float seconds)
+{
+    float progress=fminf(1,seconds/.42f);
+    if(progress<1)DrawRectangle(0,0,MORPH_WIDTH,MORPH_HEIGHT,
+        Fade(GetColor(0x130c22ff),(1-progress)*(1-progress)));
 }
 static void AudioPanel(const UiAudioView *a)
 {
@@ -57,7 +70,22 @@ void UiDraw(const UiState *s,const GameState *g,const ItemsView *v)
 {
     if(g->mode==GAME_INTRO || g->mode==GAME_WON){
         UiNarrativeDraw(s,g);UiButton buttons[2];unsigned count=UiButtons(g->mode,buttons);
-        for(unsigned i=0;i<count;i++)Button(buttons[i],s->focus==(int)i);
+        for(unsigned i=0;i<count;i++)Button(buttons[i],s->button_highlight[i]);
+        PresentationFade(s->narrative_seconds);
+        return;
+    }
+    if(g->mode==GAME_LOST){
+        DrawRectangle(0,0,MORPH_WIDTH,MORPH_HEIGHT,GetColor(0x10091de8));
+        UiSpectralBackdrop(s->narrative_seconds);
+        Panel((Rectangle){204,89,552,396},GetColor(0x201331f5));
+        DrawLine(264,133,696,133,Fade(GetColor(0xc49befff),.42f));
+        Center("A sombra prevaleceu",163,33,gold);
+        Center("Uma nova partida começa no Ar, com três vidas.",226,18,ink);
+        char score[96];snprintf(score,sizeof(score),"Pontuação final  %" PRIu64,g->score);
+        Center(score,281,22,GetColor(0xdab9ffff));
+        UiButton buttons[2];unsigned count=UiButtons(g->mode,buttons);
+        for(unsigned i=0;i<count;i++)Button(buttons[i],s->button_highlight[i]);
+        PresentationFade(s->narrative_seconds);
         return;
     }
     char text[160];int world=g->world>=0 && g->world<6?g->world:0;
@@ -108,11 +136,11 @@ void UiDraw(const UiState *s,const GameState *g,const ItemsView *v)
         DrawRectangleRounded((Rectangle){350,119,260,70},.25f,12,Fade(GetColor(0x10283dff),alpha*.55f));
         snprintf(text,sizeof(text),"MUNDO %02d",world+1);Center(text,127,16,Fade(gold,alpha));Center(names[world],150,30,Fade(ink,alpha));
     }
-    bool modal=g->mode==GAME_PAUSED||g->mode==GAME_LOST;
+    bool modal=g->mode==GAME_PAUSED;
     if(modal){
         DrawRectangle(0,0,960,540,GetColor(0x071322a6));Panel((Rectangle){150,98,660,382},GetColor(0x132c3ff5));
         DrawLineEx((Vector2){240,125},(Vector2){720,125},2,Fade(gold,.6f));
-        Center(g->mode==GAME_PAUSED?"A aventura espera":"Mais uma tentativa?",150,30,gold);
+        Center("A aventura espera",150,30,gold);
         if(g->mode==GAME_PAUSED){
             UiAudioView a=UiGetAudioView();
             if(a.available)AudioPanel(&a);
@@ -120,9 +148,6 @@ void UiDraw(const UiState *s,const GameState *g,const ItemsView *v)
                 Center("Tudo fica congelado ate voce continuar.",230,20,ink);
                 Center("P continua. Espaco ativa o botao em foco.",274,20,mint);
             }
-        }else{
-            Center("Uma nova partida comeca no Ar, com tres vidas.",230,20,ink);
-            snprintf(text,sizeof(text),"Pontuacao: %" PRIu64,g->score);Center(text,278,24,mint);
         }
     }
     UiButton b[2];unsigned n=UiButtons(g->mode,b);

@@ -11,6 +11,10 @@ UiApi UiModuleCreate(void);
  * Queue once per rendered frame BEFORE GameAdvance. No raylib input in UI. */
 void UiQueueNavigation(int direction,bool activate);
 UiSnapshot UiInspect(void);
+void UiLoadArtwork(void);
+void UiUnloadArtwork(void);
+void UiSetFullscreen(bool enabled);
+bool UiTakeFullscreenRequest(void);
 
 /* Painel de som na pausa. A UI não conhece o módulo de áudio: main.c informa a
  * vista atual e consome os pedidos feitos por clique (teclado é tratado em main.c). */

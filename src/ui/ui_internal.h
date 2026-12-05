@@ -3,6 +3,8 @@
 #include "ui.h"
 typedef struct UiState {
     float narrative_seconds;
+    float button_highlight[2];
+    int hover;
     GameMode narrative_mode;
     float battery,title_steps,score_pulse,charge_pulse;
     uint64_t score;
@@ -16,6 +18,7 @@ unsigned UiButtons(GameMode mode,UiButton out[2]);
 /* Painel de som (pausa): linha 0..2 -> botões "-" e "+"; mute em row=-1. */
 typedef struct UiAudioRects { GameRect panel,minus[3],plus[3],bar[3],mute; } UiAudioRects;
 UiAudioRects UiAudioLayout(void);
+void UiSpectralBackdrop(float seconds);
 void UiNarrativeDraw(const UiState *state,const GameState *game);
 void UiDraw(const UiState *state,const GameState *game,const ItemsView *items);
 #endif

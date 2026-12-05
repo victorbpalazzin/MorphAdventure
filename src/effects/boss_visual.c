@@ -1,6 +1,7 @@
 #include "boss_visual.h"
 #include "boss/boss.h"
 #include "raylib.h"
+#include "rlgl.h"
 #include <math.h>
 static const Color wood={62,43,56,255},bark={114,77,83,255},violet={188,100,255,255};
 static Vector2 At(float x,float y,float ox,float sway){return (Vector2){x+ox+sway*(520-y)/400,y};}
@@ -22,13 +23,26 @@ static void DrawScene(const BossState *b,bool portrait,bool defeated)
     float intro=b->stage==BOSS_INTRO?fminf(1,b->age/150):1;
     float death=b->stage==BOSS_DYING?fminf(1,b->age/210):b->stage==BOSS_DONE?1:0;
     float alpha=intro*(1-death)*(defeated?.62f:1),ox=(1-intro)*240-30,sway=defeated?0:5*sinf(b->clock*.023f);
+    float t=b->clock/60.0f;
+    float prepare=b->warning>0 ? 1-fminf(1,b->warning/65) : 0;
+    float kick=b->shot_recoil;
+    float hit=b->hurt/65;
+    float roar_age=1-b->roar_pose;
+    float shout=b->roar_pose>0 ? fminf(1,roar_age*6)*powf(b->roar_pose,.8f) : 0;
+    float breath=defeated?0:sinf(t*2.2f)+.28f*sinf(t*3.7f+.6f);
+    float intensity=.35f*prepare+.45f*kick+.55f*shout+.56f*hit;
+    ox+=8*kick+24*hit*hit-12*prepare;
+    sway+=4*shout*sinf(t*21);
+    if(!portrait && shout>0)DrawRectangle(0,80,960,460,Fade(violet,.065f*shout));
     if(!portrait)DrawRectangle(0,80,960,460,Fade((Color){15,5,31,255},.61f*intro*(1-death)));
-    for(int i=0;i<38+(int)b->phase*9;i++){
-        float a=i*2.39996f+b->clock*.004f,r=65+(i%11)*13;
+    if(!defeated)DrawCircleGradient((int)(750+ox),292,180+18*breath+32*shout,
+        Fade(violet,alpha*(.08f+.19f*intensity)),BLANK);
+    for(int i=0;i<38+(int)b->phase*9+(int)(18*hit+12*shout);i++){
+        float a=i*2.39996f+t*(.19f+.06f*(i%3)),r=65+(i%11)*13+hit*(1-hit)*82;
         float x=780+ox+cosf(a)*r,y=305+sinf(a)*r*1.15f;
         Color c=death>.3f?ColorFromHSV(i*37.0f, .55f,1):violet;
-        DrawCircleGradient((int)x,(int)y,20+(i%7)*2,Fade(c,.09f*intro*(defeated?.12f:1)),BLANK);
-        DrawCircle((int)x,(int)y,1.5f+(i%3),Fade(c,.5f*intro*(defeated?.12f:1)));
+        DrawCircleGradient((int)x,(int)y,20+(i%7)*2,Fade(c,(.09f+.11f*intensity)*alpha*(defeated?.12f:1)),BLANK);
+        DrawCircle((int)x,(int)y,1.5f+(i%3),Fade(c,(.43f+.22f*intensity)*alpha*(defeated?.12f:1)));
     }
     // Three faint spirits echo the supplied spectral forest reference.
     for(int i=0;i<(defeated?0:3);i++){
@@ -38,6 +52,11 @@ static void DrawScene(const BossState *b,bool portrait,bool defeated)
         DrawEllipse((int)x-6,(int)y,3,6,Fade(WHITE,.5f*alpha));DrawEllipse((int)x+6,(int)y,3,6,Fade(WHITE,.5f*alpha));
     }
     Color dark=Fade((Color){24,20,31,255},alpha),base=Fade(wood,alpha),light=Fade(bark,alpha);
+    rlPushMatrix();
+    rlTranslatef(750+ox,505,0);
+    rlScalef(1+breath*.017f+shout*.033f,1+breath*.018f+prepare*.012f,1);
+    rlRotatef(2.0f*breath+4.5f*hit*hit-3.0f*prepare+2.4f*kick,0,0,1);
+    rlTranslatef(-750-ox,-505,0);
     // Roots and clawed branches are tapered quadratic curves, never a flat sprite.
     for(int side=-1;side<=1;side+=2){
         for(int i=0;i<5;i++){
@@ -48,11 +67,22 @@ static void DrawScene(const BossState *b,bool portrait,bool defeated)
             Limb(a,mid,(Vector2){c.x-3,c.y-3},5,light);
         }
         Vector2 shoulder=At(780+side*27,267,ox,sway),elbow=At(780+side*117,225,ox,sway),hand=At(780+side*145,345,ox,sway);
+        float arm=10*sinf(t*(side>0?2.5f:1.9f)+side)+34*prepare-27*kick+18*shout;
+        if(!defeated){elbow.y-=arm*.6f;hand.y-=arm;hand.x+=side*(7*breath+16*shout);}
         Limb(shoulder,elbow,hand,51,dark);Limb(shoulder,elbow,hand,38,base);
         Limb(shoulder,(Vector2){elbow.x+4,elbow.y+4},hand,5,light);
-        for(int i=0;i<4;i++)Limb(hand,At(780+side*(175+i*9),350+i*12,ox,sway),At(780+side*(145+i*13),398+i*9,ox,sway),15-i*2,base);
+        for(int i=0;i<4;i++){
+            Vector2 knuckle={hand.x+side*(30+i*9),hand.y+5+i*12};
+            Vector2 claw={hand.x+side*i*13,hand.y+53+i*9};
+            Limb(hand,knuckle,claw,15-i*2,base);
+        }
         for(int i=0;i<5;i++){
             Vector2 root=At(780+side*22,220,ox,sway),tip=At(780+side*(45+i*29),105+(i%2)*27,ox,sway);
+            if(!defeated){
+                float flex=sinf(t*(1.8f+.24f*i)+side+i*.77f);
+                tip.x+=side*(flex*(4+i*2)+14*shout-12*kick);
+                tip.y+=flex*(4+i)+13*prepare-21*shout+8*hit;
+            }
             Limb(root,At(780+side*(45+i*27),175,ox,sway),tip,34-i*4,dark);
             Limb(root,At(780+side*(43+i*27),173,ox,sway),tip,24-i*3,base);
             Limb(tip,At(tip.x-ox+side*15,tip.y-20,0,0),At(tip.x-ox+side*32,tip.y-38,ox,0),8,light);
@@ -75,21 +105,22 @@ static void DrawScene(const BossState *b,bool portrait,bool defeated)
         DrawLineEx(a,mid,2+b->phase*.5f,Fade(violet,glow*alpha));DrawLineEx(mid,c,2,Fade(WHITE,glow*alpha));
     }
     if(!defeated){
-    float eye_alpha=alpha*(portrait?(.8f+.2f*sinf(b->clock*.11f)):1);
+    float eye_alpha=alpha*fminf(1,.68f+.18f*sinf(t*5.2f)+.55f*intensity);
     Vector2 left=At(744,223,ox,sway),right=At(802,223,ox,sway);
     Tri(left,At(768,233,ox,sway),At(758,239,ox,sway),Fade(violet,eye_alpha));
     Tri(right,At(778,233,ox,sway),At(788,239,ox,sway),Fade(violet,eye_alpha));
-    DrawCircleGradient((int)left.x+12,(int)left.y+9,24,Fade(violet,.5f*eye_alpha),BLANK);
-    DrawCircleGradient((int)right.x-12,(int)right.y+9,24,Fade(violet,.5f*eye_alpha),BLANK);
+    DrawCircleGradient((int)left.x+12,(int)left.y+9,24+14*intensity,Fade(violet,.56f*eye_alpha),BLANK);
+    DrawCircleGradient((int)right.x-12,(int)right.y+9,24+14*intensity,Fade(violet,.56f*eye_alpha),BLANK);
     Tri(At(750,226,ox,sway),At(765,234,ox,sway),At(757,235,ox,sway),Fade(WHITE,eye_alpha));
     Tri(At(796,226,ox,sway),At(781,234,ox,sway),At(789,235,ox,sway),Fade(WHITE,eye_alpha));
     }
-    Tri(At(744,249,ox,sway),At(771,309,ox,sway),At(804,248,ox,sway),dark);
-    Tri(At(753,254,ox,sway),At(771,299,ox,sway),At(795,254,ox,sway),Fade(violet,glow*alpha));
+    Tri(At(744,249,ox,sway),At(771,309+26*shout+12*prepare,ox,sway),At(804,248,ox,sway),dark);
+    Tri(At(753,254,ox,sway),At(771,299+22*shout+10*prepare,ox,sway),At(795,254,ox,sway),Fade(violet,glow*alpha));
     for(int i=0;i<6;i++){
         float x=748+i*9;Tri(At(x,249,ox,sway),At(x+3,270+i%2*9,ox,sway),At(x+7,251,ox,sway),Fade((Color){224,210,230,255},alpha));
     }
-    if(b->hurt>0)DrawCircleGradient(775,280,110,Fade(WHITE,b->hurt/240*alpha),BLANK);
+    rlPopMatrix();
+    if(hit>0)DrawCircleGradient((int)(775+ox),280,96+25*hit,Fade(WHITE,.34f*hit*alpha),BLANK);
     if(death>0)for(int i=0;i<95;i++){
         float a=i*2.4f,travel=death*(100+i%20*8);
         DrawCircle((int)(780+cosf(a)*travel),(int)(310+sinf(a)*travel),2+i%3,Fade(ColorFromHSV(i*37,.6f,1),sinf(death*3.14159f)));

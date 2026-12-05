@@ -51,6 +51,9 @@ typedef struct BossState {
     unsigned segments, phase, volley, projectile_count, burst_remaining, burst_index;
     float burst_timer;
     float age, clock, attack_timer, warning, target_y, beam_age, hurt, battery_display;
+    /* Presentation follows real combat steps and spawn events. */
+    float roar_timer, roar_pose, shot_recoil;
+    unsigned roar_serial, shot_serial;
     bool beam_active, beam_hit;
     GameVec2 beam_origin;
     CombatEnergy energy;

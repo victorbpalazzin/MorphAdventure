@@ -22,6 +22,7 @@ typedef enum AudioCue {
     CUE_BOSS_APPEAR, CUE_BOSS_WARNING, CUE_BOSS_SHOT, CUE_COMBAT_ENERGY, CUE_BATTERY_READY,
     CUE_BEAM, CUE_BOSS_HURT, CUE_BOSS_PHASE, CUE_BOSS_DEFEAT,
     CUE_UI_MOVE, CUE_UI_CONFIRM, CUE_UI_BACK, CUE_UI_PAUSE, CUE_UI_RESUME, CUE_UI_START, CUE_UI_VOLUME,
+    CUE_BOSS_ROAR,
     CUE_COUNT
 } AudioCue;
 
@@ -68,7 +69,7 @@ typedef struct AudioDirector {
     GameMode mode;
     int world, lives, ui_focus;
     uint32_t world_id, run_id;
-    unsigned boss_projectiles, boss_segments, boss_phase, combat_collected;
+    unsigned boss_projectiles, boss_shot_serial, boss_roar_serial, boss_segments, boss_phase, combat_collected;
     BossStage boss_stage;
     bool boss_warning, beam_active;
     float cooldown[CUE_COUNT];

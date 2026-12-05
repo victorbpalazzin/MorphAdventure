@@ -44,7 +44,7 @@ cauda) e com variações. Efeitos frequentes são mais baixos.
 | Boosts | escudo (domo de energia), escudo rompido (estilhaço), ímã, slow motion ("fita parando"), x2, intangível (sopro fantasmagórico) |
 | Portais | portal se abrindo (vórtice que acompanha a animação), travessia, troca de mundo sob o escurecimento |
 | Perigos | aviso discreto quando um perigo surge; lançamento próprio de cada tipo (redemoinho, água-viva, cipó, estilhaço de gelo, rocha, bola de fogo); aviso de evento ambiental; evento ambiental de cada mundo (rajada, corrente, folhas, nevasca, areia, erupção) |
-| Grootspectro | aparição, aviso de ataque, projétil espectral, energia de combate (acorde arco-íris que sobe a cada coleta), bateria pronta, **megarraio** (carga 0–0,58 s, impacto exatamente no golpe da animação, cauda arco-íris até ~1,4 s), chefe ferido, troca de fase, derrota do chefe (acompanha os 3,5 s da animação e resolve em maior) |
+| Grootspectro | aparição, aviso e projétil espectral, **rugido** a cada cinco segundos de combate ativo, energia de combate em notas ascendentes, bateria pronta, **megarraio** (vento e sinos cristalinos, impacto separado aos 0,58 s, corpo e dissipação até 1,42 s), troca de fase e derrota do chefe |
 | Interface | navegação, confirmação, voltar, pausa, retomar, início da aventura (motivo em sinos), ajuste de volume |
 
 Formatos: efeitos curtos em WAV 16 bits/44,1 kHz (carregamento imediato); efeitos com
@@ -130,6 +130,10 @@ python3 tools/audio/render.py music fogo       # uma faixa
 python3 tools/audio/render.py sfx beam collect # alguns efeitos
 python3 tools/audio/check_instruments.py       # verificação dos instrumentos
 ```
+
+Para regenerar somente os três WAVs do confronto final com Python e NumPy,
+execute `python3 tools/audio/final_battle.py`. O mesmo código de síntese é
+usado pelo renderizador geral.
 
 - `morphsynth.py`: instrumentos e efeitos de estúdio (síntese, filtros, reverb por
   convolução, delay, chorus, compressão, limitador).

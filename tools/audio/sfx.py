@@ -4,6 +4,7 @@ Cada função retorna (áudio, pico_dBFS). Pico mais baixo = efeito frequente/di
 A afinação segue a paleta do jogo (Ré maior / pentatônica), então coletas e
 interface "conversam" com a trilha em vez de soarem como bipes isolados.
 """
+from final_battle import beam, boss_hurt, boss_roar
 import numpy as np
 import morphsynth as ms
 
@@ -364,41 +365,6 @@ def battery_ready():
     return space(out, 1.4, 0.35), -5.0
 
 
-def beam():
-    """Megarraio arco-íris, alinhado à animação: carga 0-0,58 s, impacto em 0,58 s, cauda até ~1,45 s."""
-    total = 2.6
-    out = np.zeros((ms.samples(total), 2))
-    charge = 0.58
-    n, t = t_axis(charge)
-    # 1-3. carregamento e preparação: acorde que sobe em espiral + sucção
-    rise = sum(ms.saw(F(nm) * 2 ** (t / charge), n) for nm in ("E4", "B4", "G#5")) / 3
-    rise = ms.sweep(rise, "lp", 500 + 6000 * (t / charge) ** 2, q=2.5)
-    suck = ms.sweep(ms.noise(n), "bp", 300 * 25 ** (t / charge), q=3) * (t / charge) ** 2
-    place(out, (rise * 0.45 + suck * 0.6) * (t / charge) ** 1.5, 0)
-    # 4. disparo: impacto grave + corpo energético largo
-    n2, t2 = t_axis(total - charge)
-    boom = np.sin(2 * np.pi * np.cumsum(40 + 120 * np.exp(-t2 / 0.06)) / SR) * np.exp(-t2 / 0.35) * 1.2
-    body = ms.supersaw(F("E3"), n2, 7, 30) + ms.supersaw(F("B3"), n2, 7, 30) * 0.7 + ms.supersaw(F("E4"), n2, 7, 30) * 0.5
-    body = ms.sweep(body, "lp", 7000 * np.exp(-t2 / 0.5) + 400, q=0.9)
-    body = ms.saturate(body * 1.3, 1.8) * (np.exp(-t2 / 0.6) * np.minimum(1, t2 / 0.005))[:, None] * 0.5
-    crack = ms.biquad(ms.noise(n2), "hp", 2000) * np.exp(-t2 / 0.04) * 0.9
-    place(out, ms.stereo(boom + crack) + body, charge)
-    # 5. cauda: arpejo arco-íris descendo e faíscas acompanhando o feixe
-    for k, nm in enumerate(("E7", "B6", "G#6", "E6", "B5", "G#5", "E5")):
-        place(out, ms.stereo(ms.inst_bell(F(nm), 0.2, 0.4, ratio=2.0, decay=0.6), 0.7 * np.sin(k)), charge + 0.05 + k * 0.08)
-    place(out, ms.stereo(sparkle(0.8, 70, 5000, 12000, 51) * 0.6), charge + 0.02)
-    return space(out, 2.0, 0.35), -1.5
-
-
-def boss_hurt():
-    """Grootspectro ferido: urro grave com formantes + estalo de madeira espectral."""
-    n, t = t_axis(1.3)
-    growl = ms.formant(ms.saw(F("E2") * (1 + 0.08 * np.sin(2 * np.pi * 23 * t)) * 2 ** (-t / 2), n), "a") * np.exp(-t / 0.5)
-    growl = ms.saturate(growl * 2, 1.6) * 0.7
-    crack = ms.biquad(ms.noise(n), "bp", 1500, 2) * np.exp(-t / 0.02) * 1.2
-    return space(growl + crack, 1.8, 0.35, 4000), -3.0
-
-
 def boss_phase():
     """Transição de fase: golpe de tambor, metal híbrido e coro que sobe meio tom."""
     out = np.zeros((ms.samples(2.4), 2))
@@ -461,7 +427,7 @@ SFX = {
     "hazard_ice": lambda: hazard("ice"), "hazard_rock": lambda: hazard("rock"), "hazard_fire": lambda: hazard("fire"),
     "boss_appear": boss_appear, "boss_warning": boss_warning, "boss_shot": boss_shot,
     "combat_energy": combat_energy, "battery_ready": battery_ready, "beam": beam,
-    "boss_hurt": boss_hurt, "boss_phase": boss_phase, "boss_defeat": boss_defeat,
+    "boss_hurt": boss_hurt, "boss_roar": boss_roar, "boss_phase": boss_phase, "boss_defeat": boss_defeat,
     "ui_move": lambda: (ui_tone(["A5"], vel=0.35, dur=0.12), -16.0),
     "ui_confirm": lambda: (ui_tone(["D6", "A6"], 0.06, 0.5), -10.0),
     "ui_back": lambda: (ui_tone(["A5", "D5"], 0.07, 0.45), -11.0),
