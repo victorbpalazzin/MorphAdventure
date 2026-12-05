@@ -125,6 +125,8 @@ static void CheckBoss(void)
     MORPH_CHECK(d.plan.layers[0] == 1 && d.plan.layers[1] == 0 && d.plan.layers[2] == 0);
     g.boss.stage = BOSS_FIGHT; Frame();
     g.boss.roar_serial = 1; Frame(); MORPH_CHECK(Count(CUE_BOSS_ROAR) == 1);
+    for (unsigned i = 0; i < d.cue_count; i++)
+        if (d.cues[i].cue == CUE_BOSS_ROAR) MORPH_CHECK(d.cues[i].pitch == 1.0f);
     Frame(); MORPH_CHECK(Count(CUE_BOSS_ROAR) == 0);
     g.mode = GAME_PAUSED; g.resume_mode = GAME_BOSS;
     for (int i = 0; i < 400; i++) { Frame(); MORPH_CHECK(Count(CUE_BOSS_ROAR) == 0); }

@@ -139,7 +139,7 @@ static void Transitions(AudioDirector *d, const GameState *g, int ui_focus)
         if (b->energy.collected >= b->energy.required && d->combat_collected < b->energy.required && b->energy.required)
             Emit(d, CUE_BATTERY_READY, 0, 1, 0.85f, 0);
         if (now == GAME_BOSS && b->stage == BOSS_FIGHT && b->roar_serial != d->boss_roar_serial)
-            Emit(d, CUE_BOSS_ROAR, 0, Vary(d, 0.07f), 1.0f, 0.25f);
+            Emit(d, CUE_BOSS_ROAR, 0, 1.0f, 1.0f, 0.25f); /* 126 passos de pose */
         if (b->beam_active && !d->beam_active) Emit(d, CUE_BEAM, 0, 1, 1.0f, 0);
         if (b->segments < d->boss_segments) Emit(d, CUE_BOSS_HURT, 0, 1, 0.9f, 0.3f);
         if (b->phase > d->boss_phase && b->stage == BOSS_FIGHT) Emit(d, CUE_BOSS_PHASE, 0, 1, 0.9f, 0);

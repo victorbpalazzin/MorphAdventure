@@ -44,7 +44,7 @@ cauda) e com variações. Efeitos frequentes são mais baixos.
 | Boosts | escudo (domo de energia), escudo rompido (estilhaço), ímã, slow motion ("fita parando"), x2, intangível (sopro fantasmagórico) |
 | Portais | portal se abrindo (vórtice que acompanha a animação), travessia, troca de mundo sob o escurecimento |
 | Perigos | aviso discreto quando um perigo surge; lançamento próprio de cada tipo (redemoinho, água-viva, cipó, estilhaço de gelo, rocha, bola de fogo); aviso de evento ambiental; evento ambiental de cada mundo (rajada, corrente, folhas, nevasca, areia, erupção) |
-| Grootspectro | aparição, aviso e projétil espectral, **rugido** vocal com formantes móveis e reflexos de caverna a cada cinco segundos de combate ativo, energia de combate em notas ascendentes, bateria pronta, **megarraio** (fluxo harmônico contínuo, impacto luminoso separado aos 0,58 s e dissipação até 1,42 s), troca de fase e derrota do chefe |
+| Grootspectro | aparição, aviso e projétil espectral, **rugido** editado da referência fornecida a cada cinco segundos de combate ativo, energia de combate em notas ascendentes, bateria pronta, **megarraio** editado da referência fornecida (impacto separado aos 0,58 s e dissipação até 1,42 s), troca de fase e derrota do chefe |
 | Interface | navegação, confirmação, voltar, pausa, retomar, início da aventura (motivo em sinos), ajuste de volume |
 
 Formatos: efeitos curtos em WAV 16 bits/44,1 kHz (carregamento imediato); efeitos com
@@ -120,20 +120,28 @@ executado sempre). O pacote (`scripts/package/package.sh` ou `package.ps1`) inst
 
 ## Alterar, substituir e criar sons
 
-Todo o áudio é gerado por código em `tools/audio/` (Python 3 + numpy + scipy; ffmpeg
-com libvorbis para codificar e medir):
+A trilha e os efeitos sintetizados são gerados por `tools/audio/` (Python 3,
+NumPy, SciPy e FFmpeg com libvorbis).
 
 ```bash
 pip install numpy scipy
-python3 tools/audio/render.py all              # tudo (≈ 7 min)
+python3 tools/audio/render.py all              # faixas e efeitos sintetizados
 python3 tools/audio/render.py music fogo       # uma faixa
-python3 tools/audio/render.py sfx beam collect # alguns efeitos
+python3 tools/audio/render.py sfx collect      # um efeito sintetizado
 python3 tools/audio/check_instruments.py       # verificação dos instrumentos
 ```
 
-Para regenerar somente os três WAVs do confronto final com Python e NumPy,
-execute `python3 tools/audio/final_battle.py`. O mesmo código de síntese é
-usado pelo renderizador geral.
+Os WAVs do confronto final usam duas referências fornecidas para o jogo.
+O renderizador geral preserva esses três arquivos por padrão. Para reproduzir
+as edições com Python, NumPy e FFmpeg:
+
+```bash
+python3 tools/audio/adapt_final_battle.py "Raio de energia .m4a.mp4" "Rugido grootspectro.m4a.mp4"
+```
+
+O feixe tem 85 passos a 60 Hz, o impacto recebe um evento separado no passo 35,
+e o rugido tem a duração dos 126 passos de pose, com reprodução na afinação
+original. A síntese anterior continua disponível em `final_battle.py`.
 
 - `morphsynth.py`: instrumentos e efeitos de estúdio (síntese, filtros, reverb por
   convolução, delay, chorus, compressão, limitador).

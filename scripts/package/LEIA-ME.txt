@@ -30,7 +30,7 @@ Som
     do executavel (se a pasta permitir escrita).
 
 Musicas e efeitos
-    Todo o audio e original, criado para o jogo. Veja CREDITOS.txt.
+    Veja CREDITOS.txt para a origem das musicas e dos efeitos sonoros.
 
 morph-core-shell
     Janela de diagnostico da base tecnica do projeto (nao e o jogo).

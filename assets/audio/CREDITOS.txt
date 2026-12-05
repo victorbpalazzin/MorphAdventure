@@ -1,15 +1,16 @@
 MORPH ADVENTURE - CREDITOS DE AUDIO
 ===================================
 
-Musicas (assets/audio/music) e efeitos sonoros (assets/audio/sfx)
+Musicas e efeitos sintetizados
     Composicao, sintese, mixagem e masterizacao originais, feitas para o
     Morph Adventure pela equipe do projeto, com as ferramentas do proprio
     repositorio (tools/audio: Python + numpy + scipy; codificacao com ffmpeg/libvorbis).
 
 Origem
-    100% gerado por codigo. Nenhuma amostra, gravacao, loop de biblioteca,
-    melodia, arranjo ou efeito de terceiros foi usado. Os arquivos podem ser
-    regenerados de forma identica com:  python3 tools/audio/render.py all
+    Megarraio, impacto e rugido: edicoes das duas referencias fornecidas
+    para o jogo ("Raio de energia .m4a.mp4" e "Rugido grootspectro.m4a.mp4").
+    Esses efeitos foram tratados com tools/audio/adapt_final_battle.py.
+    As musicas e os demais efeitos sao gerados por codigo.
 
 Licenca
     O repositorio ainda nao declara uma licenca. Ate a equipe definir uma,
