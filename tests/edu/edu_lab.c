@@ -150,6 +150,7 @@ static void Boss(void)
     }
     for (int i = 0; i < 240 && game.state.mode == GAME_BOSS; i++) Tick();
     MORPH_CHECK(game.state.mode == GAME_WON);
+    Wait(0.6);
     Capture("edu-13-vitoria");
 }
 
@@ -159,14 +160,16 @@ int main(int argc, char **argv)
     directory = argv[2];
     SetConfigFlags(FLAG_WINDOW_HIDDEN);
     InitWindow(960, 540, "Morph Adventure - laboratorio educativo"); MORPH_CHECK(IsWindowReady());
+    UiLoadArtwork();
     canvas = LoadRenderTexture(960, 540); MORPH_CHECK(IsRenderTextureValid(canvas));
     ItemsSetSeed(77); GameSetQuizSeed(2026);
     GameModules modules = MorphCreateModules();
     MORPH_CHECK(GameInitMode(&game, &modules, true) && game.ready);
+    Wait(0.6); Capture("edu-00-inicio");
     Campaign();
     Boss();
     GameShutdown(&game);
-    UnloadRenderTexture(canvas); CloseWindow();
+    UnloadRenderTexture(canvas); UiUnloadArtwork(); CloseWindow();
     puts("PASS edu-flow-gui: seis mundos reais com desafio antes de cada portal, erro/tempo esgotado/acerto, "
          "segunda chance na campanha e no boss, vitória só após Grootspectro");
     return 0;

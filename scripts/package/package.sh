@@ -14,7 +14,7 @@ for tool in cmake; do
 done
 
 echo "== Configurando (Release) em $BUILD"
-cmake -S "$ROOT" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release ${MORPH_CMAKE_ARGS:-}
+cmake -S "$ROOT" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DMORPH_MODULES_LINKED=ON -DMORPH_EDUCATIONAL=ON ${MORPH_CMAKE_ARGS:-}
 echo "== Compilando"
 cmake --build "$BUILD" --parallel
 echo "== Testando"

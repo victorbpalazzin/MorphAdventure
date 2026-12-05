@@ -24,7 +24,7 @@ if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) {
     throw "cmake não encontrado no PATH. Veja docs/BUILD.md."
 }
 
-$configure = @("-S", $Root, "-B", $BuildDir, "-G", $Generator)
+$configure = @("-S", $Root, "-B", $BuildDir, "-G", $Generator, "-DMORPH_MODULES_LINKED=ON", "-DMORPH_EDUCATIONAL=ON")
 if ($Generator -notlike "Visual Studio*") { $configure += "-DCMAKE_BUILD_TYPE=Release" }
 if ($RaylibDir) { $configure += @("-DMORPH_RAYLIB_PROVIDER=PREBUILT", "-DMORPH_RAYLIB_DIR=$RaylibDir") }
 

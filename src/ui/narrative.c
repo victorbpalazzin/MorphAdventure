@@ -119,10 +119,13 @@ void UiNarrativeDraw(const UiState *s,const GameState *g)
         }
         DrawRectangleRounded((Rectangle){594,53,342,484},.08f,16,C(0x231638ec));
         DrawRectangleRoundedLinesEx((Rectangle){594,53,342,484},.08f,16,1,C(0x805eb56a));
-        Text("EDUCATIVO",611,77,15,C(0xd8b6ffff));
+        Text(g->edu.enabled?"EDUCATIVO":"ARCADE",611,77,15,C(0xd8b6ffff));
         Text("Os mundos em perigo",611,109,26,C(0xffdeb3ff));
         DrawLine(611,152,919,152,C(0x8d65b979));
-        Paragraph("Reúna letras, resolva desafios de lógica e atravesse os seis mundos para enfrentar Grootspectro.",179,19,C(0xf0e5faff));
+        Paragraph(g->edu.enabled?
+            "Reúna letras, resolva desafios de lógica e atravesse os seis mundos para enfrentar Grootspectro.":
+            "Atravesse os seis mundos, reúna suas energias e enfrente Grootspectro para restaurar o equilíbrio.",
+            179,19,C(0xf0e5faff));
         Text("Espaço / cima / W: voar",611,337,17,C(0xf0e5faff));
         Text("J: megarraio   /   F11: tela cheia",611,364,16,C(0xcab4e7ff));
         return;
