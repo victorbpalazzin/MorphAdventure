@@ -84,11 +84,11 @@ static void Ring(Art t,float radius,unsigned color,float width)
     Line(t,points,96,color,width,true);
 }
 
-static void DrawArt(const PlayerState *player,const GameState *game,const ItemsView *items,int mood)
+static void DrawArt(const PlayerState *player,const GameState *game,const ItemsView *items,int mood,bool face_left)
 {
     const PlayerView *v=&player->view;
     if(v->scale<=0) return;
-    Art t={v->scale,0,0,v->scale,v->position.x,v->position.y,1,v->scale};
+    Art t={face_left?-v->scale:v->scale,0,0,v->scale,v->position.x,v->position.y,1,v->scale};
     /* simulation_steps advances only during active modes, never in draw/pause. */
     double steps=(double)game->simulation_steps;
     float wing=(float)sin(steps*0.23)*0.6f;
@@ -166,11 +166,11 @@ static void DrawArt(const PlayerState *player,const GameState *game,const ItemsV
 }
 
 void PlayerDrawArt(const PlayerState *player,const GameState *game,const ItemsView *items)
-{DrawArt(player,game,items,0);}
-void PlayerDrawPortrait(int world,GameVec2 position,float scale,float seconds,bool happy)
+{DrawArt(player,game,items,0,false);}
+void PlayerDrawPortrait(int world,GameVec2 position,float scale,float seconds,bool happy,bool face_left)
 {
     PlayerState p={0};p.view.position=position;p.view.scale=scale;
     p.view.rotation=sinf(seconds*2+world)*.045f;
     GameState g={0};g.world=world;g.simulation_steps=(uint64_t)(seconds*60);
-    ItemsView items={0};DrawArt(&p,&g,&items,happy?2:1);
+    ItemsView items={0};DrawArt(&p,&g,&items,happy?2:1,face_left);
 }

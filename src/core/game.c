@@ -422,6 +422,10 @@ void GameDraw(Game *g)
     GameModules *m = &g->modules;
     ItemsView items = ReadItems(g);
     if (g->state.mode == GAME_ERROR) return;
+    if (g->state.mode == GAME_WON) {
+        m->ui.draw(m->ui.life.context, &g->state, &items);
+        return;
+    }
     m->worlds.draw(m->worlds.life.context, &g->state);
     if(g->state.boss.stage==BOSS_DORMANT) {
         m->obstacles.draw(m->obstacles.life.context, &g->state);
@@ -431,8 +435,7 @@ void GameDraw(Game *g)
     m->player.draw(m->player.life.context, &g->state, &items);
     m->effects.draw_particles(m->effects.life.context, &g->state);
     m->ui.draw(m->ui.life.context, &g->state, &items);
-    /* The final blackout stops advancing at WON; never cover the victory UI. */
-    if (g->state.mode != GAME_WON && g->state.boss.stage==BOSS_DORMANT)
+    if (g->state.boss.stage==BOSS_DORMANT)
         m->effects.draw_transition(m->effects.life.context, &g->state);
 }
 

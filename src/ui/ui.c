@@ -24,8 +24,8 @@ unsigned UiButtons(GameMode mode,UiButton b[2])
         return 2;
     }
     if(mode==GAME_WON){
-        b[0]=(UiButton){{605,430,320,46},COMMAND_RETRY,"Jogar Novamente"};
-        b[1]=(UiButton){{605,485,320,36},COMMAND_RESTART,"Menu Principal"};
+        b[0]=(UiButton){{546,480,185,36},COMMAND_RETRY,"Jogar novamente"};
+        b[1]=(UiButton){{749,480,158,36},COMMAND_RESTART,"Voltar ao menu"};
         return 2;
     }
     if(mode==GAME_PLAY || mode==GAME_PORTAL || mode==GAME_TRANSITION || mode==GAME_BOSS){b[0]=(UiButton){{888,18,54,52},COMMAND_TOGGLE_PAUSE,"II"};return 1;}

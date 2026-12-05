@@ -24,6 +24,6 @@ typedef struct UiAudioRects { GameRect panel,minus[3],plus[3],bar[3],mute; } UiA
 UiAudioRects UiAudioLayout(void);
 void UiSpectralBackdrop(float seconds);
 void UiOpeningScene(float seconds,float reveal);
-void UiNarrativeDraw(const UiState *state,const GameState *game);
+void UiVictoryScene(float seconds);
 void UiDraw(const UiState *state,const GameState *game,const ItemsView *items);
 #endif

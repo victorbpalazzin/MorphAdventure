@@ -119,6 +119,44 @@ static void Opening(const UiState *s)
         }
     }
 }
+static void VictoryButton(UiButton button,float active,float alpha)
+{
+    GameRect b=button.rect;
+    Rectangle r={b.x,b.y,b.width,b.height};
+    bool primary=button.command==COMMAND_RETRY;
+    Color violet=GetColor(0x9e70c8ff);
+    Color fill=ColorLerp(GetColor(primary?0x4d305fff:0x211a36ff),GetColor(0x724694ff),active);
+    Color rim=ColorLerp(violet,gold,active);
+    if(active>.02f)DrawRectangleRoundedLinesEx((Rectangle){r.x-3,r.y-3,r.width+6,r.height+6},1,18,1,Fade(violet,.5f*active*alpha));
+    DrawRectangleRounded(r,1,18,Fade(fill,alpha*.94f));
+    DrawRectangleRoundedLinesEx(r,1,18,1.1f,Fade(rim,(.65f+.35f*active)*alpha));
+    DrawLineEx((Vector2){r.x+19,r.y+3},(Vector2){r.x+r.width-19,r.y+3},1,Fade(rim,.23f*alpha));
+    int size=17;
+    DrawText(button.label,(int)(r.x+(r.width-MeasureText(button.label,size))/2),
+        (int)(r.y+(r.height-size)/2),size,Fade(ink,alpha));
+}
+
+static void Victory(const UiState *s,const GameState *g)
+{
+    float t=s->narrative_seconds;
+    UiVictoryScene(t);
+    float in=fminf(1,fmaxf(0,(t-.15f)/.70f));
+    in=in*in*(3-2*in);
+    DrawRectangleGradientV(0,392,MORPH_WIDTH,148,BLANK,Fade(GetColor(0x110e23ff),.96f));
+    DrawText("GROOTSPECTRO DERROTADO",53,449,22,Fade(gold,in));
+    DrawText("Os seis mundos voltaram a florescer.",55,478,15,Fade(ink,in*.95f));
+    char score[64];snprintf(score,sizeof(score),"Pontuação final  %" PRIu64,g->score);
+    DrawText(score,55,501,14,Fade(GetColor(0xd2b2ebff),in));
+    UiButton buttons[2];unsigned count=UiButtons(GAME_WON,buttons);
+    for(unsigned i=0;i<count;i++){
+        buttons[i].rect.y+=5*(1-in);
+        VictoryButton(buttons[i],s->button_highlight[i],in);
+    }
+    float veil=1-fminf(1,t/.70f);
+    if(veil>0)DrawRectangle(0,0,MORPH_WIDTH,MORPH_HEIGHT,
+        Fade(GetColor(0x221334ff),veil*veil));
+}
+
 void UiDraw(const UiState *s,const GameState *g,const ItemsView *v)
 {
     if(g->mode==GAME_INTRO){
@@ -127,9 +165,7 @@ void UiDraw(const UiState *s,const GameState *g,const ItemsView *v)
         return;
     }
     if(g->mode==GAME_WON){
-        UiNarrativeDraw(s,g);UiButton buttons[2];unsigned count=UiButtons(g->mode,buttons);
-        for(unsigned i=0;i<count;i++)Button(buttons[i],s->button_highlight[i],1);
-        PresentationFade(s->narrative_seconds);
+        Victory(s,g);
         return;
     }
     if(g->mode==GAME_LOST){
