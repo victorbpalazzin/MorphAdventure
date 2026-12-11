@@ -56,7 +56,7 @@ static void Validate(void)
     UiQueueNavigation(0,true);Tick();MORPH_CHECK(game.state.mode==GAME_INTRO);
     for(int i=0;i<10;i++)Tick();
     Capture("01-transicao-menu");
-    for(int i=0;i<25;i++)Tick();
+    for(int i=0;i<150;i++)Tick(); /* let the reveal and focus settle */
     MORPH_CHECK(game.state.mode==GAME_INTRO && memcmp(&intro,&game.state,sizeof(intro))==0);
     Capture("01-menu");
     Image still=LoadImageFromTexture(canvas.texture);
@@ -67,12 +67,19 @@ static void Validate(void)
     Image moved=LoadImageFromTexture(canvas.texture);
     MORPH_CHECK(IsImageValid(moved));
     ImageFlipVertical(&moved);
-    unsigned changed=0;
-    for(int y=44;y<246;y+=4)for(int x=236;x<724;x+=4){
+    unsigned left=0,right=0,flame=0,heroes=0;
+    for(int y=0;y<540;y+=2)for(int x=0;x<960;x+=2){
         Color a=GetImageColor(still,x,y),b=GetImageColor(moved,x,y);
-        if(abs(a.r-b.r)+abs(a.g-b.g)+abs(a.b-b.b)>30)changed++;
+        int difference=abs(a.r-b.r)+abs(a.g-b.g)+abs(a.b-b.b);
+        if(y>=330 || x<160 || x>=800)MORPH_CHECK(difference==0);
+        if(difference<=18)continue;
+        if(x>=206 && x<280 && y>=71 && y<146)left++;
+        if(x>=682 && x<738 && y>=104 && y<173)right++;
+        if(x>=471 && x<507 && y>=34 && y<88)flame++;
+        if(x>=310 && x<652 && y>=243 && y<297)heroes++;
     }
-    MORPH_CHECK(changed>60 && memcmp(&intro,&game.state,sizeof(intro))==0);
+    MORPH_CHECK(left>12 && right>12 && flame>12 && heroes>30);
+    MORPH_CHECK(memcmp(&intro,&game.state,sizeof(intro))==0);
     UnloadImage(still);UnloadImage(moved);
 #ifdef _WIN32
     Vector2 position=GetWindowPosition();

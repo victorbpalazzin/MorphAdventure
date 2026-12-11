@@ -8,7 +8,7 @@ Inspirado inicialmente na mecânica de voo de *Flappy Bird*, o projeto evoluiu p
 
 O jogo possui duas edições: **Arcade**, voltada à aventura e aos reflexos, e **Educativa**, que incorpora desafios de Lógica Proposicional à progressão.
 
-A versão **1.2.0** traz uma abertura animada, tela cheia sem bordas, novos efeitos na batalha final e uma cena de vitória na floresta restaurada. As duas edições oferecem áudio e suporte ao DualShock 4.
+A versão **1.2.1** aprimora o menu com movimentos individuais dos personagens, fantasmas articulados e energia espectral animada. As duas edições oferecem áudio e suporte ao DualShock 4.
 
 ---
 
@@ -16,19 +16,20 @@ A versão **1.2.0** traz uma abertura animada, tela cheia sem bordas, novos efei
 
 | Versão | Características | Status |
 |---|---|---|
-| Arcade v1.2.0 | Seis mundos, energia e confronto atualizado com Grootspectro | Atual |
-| Educativo v1.2.0 | Letras, lógica, cronômetro, segunda chance e as novidades da apresentação | Atual |
+| Arcade v1.2.1 | Seis mundos, energia e menu com animações localizadas | Atual |
+| Educativo v1.2.1 | Letras, lógica, cronômetro, segunda chance e o menu atualizado | Atual |
+| Arcade e Educativo v1.2.0 | Nova abertura, tela cheia, áudio do confronto e vitória na floresta | Versões anteriores |
 | Arcade e Educativo v1.1.0 | Áudio e suporte ao DualShock 4 | Versões anteriores |
 | Arcade v1.0.0 | Primeira edição Arcade completa | Versão anterior |
 | Educativo v1.0.0 | Primeira edição com desafios de lógica | Versão anterior |
 
 ### 📥 Downloads
 
-**[Baixar Arcade v1.2.0](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/v1.2.0)**
+**[Baixar Arcade v1.2.1](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/v1.2.1)**
 
 Edição Arcade atualizada, com músicas originais, efeitos sonoros, controles de volume e compatibilidade com DualShock 4 conectado por USB.
 
-**[Baixar Educativo v1.2.0](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/educativov-1.2.0)**
+**[Baixar Educativo v1.2.1](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/educativov-1.2.1)**
 
 Edição que combina desafios de Lógica Proposicional com coleta de letras, perguntas de múltipla escolha, sistema de segunda chance, trilhas sonoras e efeitos específicos para os desafios, além de suporte ao DualShock 4.
 
