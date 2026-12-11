@@ -23,9 +23,9 @@ As versões para Windows podem ser baixadas diretamente pela página de Releases
 
 **[Acessar todas as Releases](https://github.com/victorbpalazzin/MorphAdventure/releases)**
 
-### 🎮 Versão Arcade — v1.0.0
+### 🎮 Versão Arcade — v1.2.0
 
-**[Baixar Morph Adventure Arcade](https://github.com/victorbpalazzin/MorphAdventure/releases/download/v1.0.0/MorphAdventure-Arcade-v1.0.0-Windows-x64.zip)**
+**[Baixar Morph Adventure Arcade](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/v1.2.0)**
 
 Esta versão apresenta a experiência original, com:
 
@@ -37,13 +37,15 @@ Esta versão apresenta a experiência original, com:
 - Portais de transição.
 - Batalha final contra Grootspectro.
 
-**Tag:** `v1.0.0`
+**Tag:** `v1.2.0`
 
 **Branch de referência:** `main`
 
-### 🧠 Versão Educativa — v1.0.0
+### 🧠 Versão Educativa — v1.2.0
 
-**[Baixar Morph Adventure Educativo](https://github.com/victorbpalazzin/MorphAdventure/releases/download/educativo-v1.0.0/MorphAdventure-Educativo-v1.0.0-Windows-x64.zip)**
+**[Baixar Morph Adventure Educativo](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/educativov-1.2.0)**
+
+A versão 1.2.0 também inclui abertura animada, tela cheia sem bordas, novos efeitos na batalha final e uma cena de vitória na floresta restaurada.
 
 Esta versão preserva a aventura original e acrescenta:
 
@@ -54,16 +56,16 @@ Esta versão preserva a aventura original e acrescenta:
 - Segunda chance ao perder todas as vidas.
 - Suporte ao controle de PlayStation 4 (DualShock 4).
 
-**Tag:** `educativo-v1.0.0`
+**Tag:** `educativov-1.2.0`
 
-**Branch de referência:** `feature/modo-educativo`
+**Branch de referência:** `feature/modo-educativo-audio`
 
 ### Como instalar
 
 1. Acesse uma das Releases.
 2. Baixe o arquivo ZIP correspondente.
 3. Extraia todo o conteúdo para uma pasta.
-4. Abra `entrega-arcade` ou `entrega-educativo`, conforme a versão.
+4. Abra a pasta extraída que contém o executável e mantenha a pasta `assets` ao lado dele.
 5. Execute `morph-adventure.exe`.
 
 O jogo funciona localmente e não exige conexão com a internet durante a execução.
