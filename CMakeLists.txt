@@ -2,7 +2,7 @@
 # C99 + raylib 5.5 fixada. Ver docs/BUILD.md e docs/TESTING.md.
 cmake_minimum_required(VERSION 3.16)
 
-project(MorphAdventure VERSION 1.2.0 LANGUAGES C)
+project(MorphAdventure VERSION 1.2.1 LANGUAGES C)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
     message(FATAL_ERROR

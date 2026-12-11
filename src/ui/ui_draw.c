@@ -105,7 +105,7 @@ static void Opening(const UiState *s)
             float active=s->button_highlight[i]*buttons;
             options[i].rect.y+=8*(1-buttons)-1.5f*active;
             GameRect r=options[i].rect;
-            float sweep=fmodf(s->narrative_seconds*.52f+i*.28f,1);
+            const float sweep=.16f+i*.28f;
             float x=r.x+16+(r.width-32)*sweep;
             if(active>.02f){
                 DrawCircleGradient((int)x,(int)(r.y+2),28,Fade(GetColor(0xdb8cffff),.27f*active),BLANK);

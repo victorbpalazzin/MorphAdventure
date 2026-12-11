@@ -23,9 +23,9 @@ As versões para Windows podem ser baixadas diretamente pela página de Releases
 
 **[Acessar todas as Releases](https://github.com/victorbpalazzin/MorphAdventure/releases)**
 
-### 🎮 Versão Arcade — v1.2.0
+### 🎮 Versão Arcade — v1.2.1
 
-**[Baixar Morph Adventure Arcade](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/v1.2.0)**
+**[Baixar Morph Adventure Arcade](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/v1.2.1)**
 
 Esta versão apresenta a experiência original, com:
 
@@ -37,15 +37,15 @@ Esta versão apresenta a experiência original, com:
 - Portais de transição.
 - Batalha final contra Grootspectro.
 
-**Tag:** `v1.2.0`
+**Tag:** `v1.2.1`
 
 **Branch de referência:** `main`
 
-### 🧠 Versão Educativa — v1.2.0
+### 🧠 Versão Educativa — v1.2.1
 
-**[Baixar Morph Adventure Educativo](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/educativov-1.2.0)**
+**[Baixar Morph Adventure Educativo](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/educativov-1.2.1)**
 
-A versão 1.2.0 também inclui abertura animada, tela cheia sem bordas, novos efeitos na batalha final e uma cena de vitória na floresta restaurada.
+A versão 1.2.1 aprimora o menu com movimentos individuais dos personagens, fantasmas articulados e energia espectral animada.
 
 Esta versão preserva a aventura original e acrescenta:
 
@@ -56,7 +56,7 @@ Esta versão preserva a aventura original e acrescenta:
 - Segunda chance ao perder todas as vidas.
 - Suporte ao controle de PlayStation 4 (DualShock 4).
 
-**Tag:** `educativov-1.2.0`
+**Tag:** `educativov-1.2.1`
 
 **Branch de referência:** `feature/modo-educativo-audio`
 
