@@ -8,7 +8,7 @@ Inspirado inicialmente na mecânica de voo de *Flappy Bird*, o projeto evoluiu p
 
 O jogo possui duas edições: **Arcade**, voltada à aventura e aos reflexos, e **Educativa**, que incorpora desafios de Lógica Proposicional à progressão.
 
-A versão mais recente do Arcade, **v1.1.0**, também conta com trilha sonora original, efeitos sonoros e suporte ao controle DualShock 4.
+A versão **1.2.0** traz uma abertura animada, tela cheia sem bordas, novos efeitos na batalha final e uma cena de vitória na floresta restaurada. As duas edições oferecem áudio e suporte ao DualShock 4.
 
 ---
 
@@ -16,18 +16,19 @@ A versão mais recente do Arcade, **v1.1.0**, também conta com trilha sonora or
 
 | Versão | Características | Status |
 |---|---|---|
-| Arcade v1.1.0 | Seis mundos, energia, Grootspectro, áudio e controle de PS4 | Publicada |
-| Educativo v1.1.0 | Letras, desafios de lógica, cronômetro, segunda chance, áudio e controle de PS4 | Publicada |
+| Arcade v1.2.0 | Seis mundos, energia e confronto atualizado com Grootspectro | Atual |
+| Educativo v1.2.0 | Letras, lógica, cronômetro, segunda chance e as novidades da apresentação | Atual |
+| Arcade e Educativo v1.1.0 | Áudio e suporte ao DualShock 4 | Versões anteriores |
 | Arcade v1.0.0 | Primeira edição Arcade completa | Versão anterior |
 | Educativo v1.0.0 | Primeira edição com desafios de lógica | Versão anterior |
 
 ### 📥 Downloads
 
-**[Baixar Arcade v1.1.0 — Áudio + DualShock 4](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/v1.1.0)**
+**[Baixar Arcade v1.2.0](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/v1.2.0)**
 
 Edição Arcade atualizada, com músicas originais, efeitos sonoros, controles de volume e compatibilidade com DualShock 4 conectado por USB.
 
-**[Baixar Educativo v1.1.0 — Áudio + DualShock 4](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/educativov-1.1.0)**
+**[Baixar Educativo v1.2.0](https://github.com/victorbpalazzin/MorphAdventure/releases/tag/educativov-1.2.0)**
 
 Edição que combina desafios de Lógica Proposicional com coleta de letras, perguntas de múltipla escolha, sistema de segunda chance, trilhas sonoras e efeitos específicos para os desafios, além de suporte ao DualShock 4.
 
@@ -40,10 +41,10 @@ As versões anteriores continuam disponíveis na página de Releases do projeto.
 1. Acesse a Release desejada.
 2. Baixe o arquivo ZIP disponível em **Assets**.
 3. Extraia todo o conteúdo.
-4. Abra a pasta `entrega-arcade` ou `entrega-educativo`.
+4. Abra a pasta extraída que contém o executável.
 5. Execute `morph-adventure.exe`.
 
-Na versão Arcade v1.1.0, mantenha a pasta `assets/audio` junto do executável. Ela contém todas as músicas e os efeitos necessários.
+Mantenha a pasta `assets` junto do executável. Na abertura, pressione Espaço, W, Enter ou ✕ no controle para revelar o menu. F11 e Alt+Enter alternam a tela cheia.
 
 Os pacotes prontos não exigem instalação de CMake, GCC ou raylib.
 
